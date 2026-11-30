@@ -70,6 +70,24 @@ export function memoriserCle(cle: string) {
   try { localStorage.setItem('fs-cle', cle.trim()) } catch { /* jamais bloquant */ }
 }
 
+/** AUTO-TIRETS (demande auteur 30/11) : pendant la saisie, la clé se met en
+ *  forme toute seule — « FS-XXXX-XXXX-XXXX-XXXX ». On garde uniquement les
+ *  caractères alphanumériques (collage sans tirets accepté), préfixe FS
+ *  automatique, tirets insérés tous les 4 caractères, 22 caractères max. */
+export function formatterCle(entree: string): string {
+  const brut = entree.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 18)
+  if (!brut.startsWith('FS')) return (brut.match(/.{1,4}/g) || []).join('-')
+  const reste = brut.slice(2)
+  const groupes = (reste.match(/.{1,4}/g) || []).filter(Boolean)
+  if (!groupes.length) return 'FS' // « FS » tapé seul : pas de tiret pendant
+  return ('FS-' + groupes.join('-')).slice(0, 22)
+}
+
+/** Clé prête pour le serveur : formatée +净 (idem formaterCle). */
+export function cleNettoyee(entree: string): string {
+  return formatterCle(entree)
+}
+
 /** Cache hors-ligne : le dernier digest s'affiche INSTANTANÉMENT au
  *  démarrage, puis on rafraîchit depuis le serveur. */
 export function cacheLecture(): Dashboard | null {
@@ -98,19 +116,20 @@ async function appel(chemin: string): Promise<any> {
   return j
 }
 
-/** Vérifie la clé de licence auprès du serveur. */
+/** Vérifie la clé de licence auprès du serveur (normalisée avec tirets). */
 export async function verifierCle(cle: string): Promise<LicenceInfo> {
+  const propre = formatterCle(cle)
   const res = await fetch(BASE + '/api/public/license/verify', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ license_key: cle.trim(), key: cle.trim() }),
+    body: JSON.stringify({ license_key: propre, key: propre }),
     signal: AbortSignal.timeout(12000),
   })
   const j = await res.json().catch(() => ({}))
   if (res.status !== 200 || j?.valid !== true) {
     throw new Error(j?.message || j?.reason === 'expired' ? 'Licence expirée — renouvelez sur factspeed.com' : 'Clé invalide ou inactive')
   }
-  memoriserCle(cle.trim())
+  memoriserCle(propre)
   return {
     plan: j.plan || '',
     licensee: j.client || j.customer || j.name || '',

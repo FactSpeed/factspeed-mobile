@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { verifierCle, type LicenceInfo } from '../lib/api'
+import { verifierCle, formatterCle, type LicenceInfo } from '../lib/api'
 import logo from '../assets/factspeed-logo.png'
 
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
@@ -34,15 +34,19 @@ export default function LicenceScreen({ onActive }: { onActive: (info: LicenceIn
         Suivez votre activité où que vous soyez : chiffre d'affaires, ventes du jour,
         stock bas et clients à relancer — synchronisé avec votre logiciel de bureau.
       </p>
-      <label style={{ fontSize: 13, fontWeight: 700 }}>Votre clé de licence (FS-…)</label>
+      <label style={{ fontSize: 13, fontWeight: 700 }}>Votre clé de licence — même clé que votre logiciel</label>
       <input
         value={cle}
-        onChange={(e) => setCle(e.target.value.toUpperCase())}
+        onChange={(e) => setCle(formatterCle(e.target.value))}
         placeholder="FS-XXXX-XXXX-XXXX-XXXX"
         inputMode="text"
         autoCapitalize="characters"
+        maxLength={22}
         onKeyDown={(e) => { if (e.key === 'Enter') activer() }}
       />
+      <p className="muted" style={{ fontSize: 11.5, marginTop: -6 }}>
+        Les tirets s'ajoutent automatiquement — collez ou tapez votre clé sans vous soucier du format.
+      </p>
       <button className="btn" onClick={activer} disabled={busy || !cle.trim()}>
         {busy ? 'Vérification…' : 'Activer mon suivi'}
       </button>
