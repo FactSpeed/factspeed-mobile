@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { cleMemorisee, verifierCle, type LicenceInfo } from './lib/api'
+import { cleMemorisee, memoriserCle, verifierCle, type LicenceInfo } from './lib/api'
 import logo from './assets/factspeed-logo.png'
 import DashboardScreen from './screens/Dashboard'
 import VentesScreen from './screens/Ventes'
 import ClientsScreen from './screens/Clients'
 import AlertesScreen from './screens/Alertes'
+import ProfilScreen from './screens/Profil'
 import LicenceScreen from './screens/Licence'
 
-type Onglet = 'dashboard' | 'ventes' | 'clients' | 'alertes' | 'licence'
+type Onglet = 'dashboard' | 'ventes' | 'clients' | 'alertes' | 'profil'
 
 export default function App() {
   const [lic, setLic] = useState<LicenceInfo | null>(null)
@@ -47,19 +48,8 @@ export default function App() {
       {onglet === 'ventes' && <VentesScreen />}
       {onglet === 'clients' && <ClientsScreen />}
       {onglet === 'alertes' && <AlertesScreen />}
-      {onglet === 'licence' && lic && (
-        <div className="pad">
-          <div className="card">
-            <h3>Votre licence</h3>
-            <div className="row"><span>Formule</span><span className="r">{lic.plan ? lic.plan.toUpperCase() : 'FACTSPEED'}{lic.perpetual ? ' · À vie' : ''}</span></div>
-            <div className="row"><span>Titulaire</span><span className="r">{lic.licensee || '—'}</span></div>
-            {lic.expires_at && <div className="row"><span>Valable jusqu'au</span><span className="r">{String(lic.expires_at).slice(0, 10)}</span></div>}
-            <p className="muted" style={{ fontSize: 11.5, margin: '8px 0 0' }}>
-              Renouvellement : votre espace client sur factspeed.com — support : WhatsApp +213 770 60 09 57 · contact@factspeed.com
-            </p>
-          </div>
-          <p className="muted" style={{ fontSize: 11, textAlign: 'center' }}>© 2026 FactSpeed — By Infinity Pubkom</p>
-        </div>
+      {onglet === 'profil' && (
+        <ProfilScreen onDeconnexion={() => { setLic(null); setOnglet('dashboard') }} />
       )}
       <div className="tabs">
         <button className={onglet === 'dashboard' ? 'on' : ''} onClick={() => setOnglet('dashboard')}>
@@ -74,8 +64,8 @@ export default function App() {
         <button className={onglet === 'alertes' ? 'on' : ''} onClick={() => setOnglet('alertes')}>
           <span className="ico">🔔</span>Alertes
         </button>
-        <button className={onglet === 'licence' ? 'on' : ''} onClick={() => setOnglet('licence')}>
-          <span className="ico">🔑</span>Licence
+        <button className={onglet === 'profil' ? 'on' : ''} onClick={() => setOnglet('profil')}>
+          <span className="ico">⚙️</span>Profil
         </button>
       </div>
     </div>

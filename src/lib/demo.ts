@@ -34,11 +34,35 @@ export const demoDashboard = (): Dashboard => ({
     { client: 'Cafétéria El Baraka', phone: '0661234567', type: 'impayé', montant: 12500, jours: 12 },
     { client: 'École Les Palmiers', phone: '0770600957', type: 'échéance', montant: 240000, jours: 5 },
   ],
+  clients: [
+    { name: 'SARL Atlas Bureautique', phone: '0550123456', solde: 0 },
+    { name: 'SARL Batimaghreb', phone: '0661234567', solde: 68000 },
+    { name: 'Cafétéria El Baraka', phone: '0770600957', solde: 12500 },
+    { name: 'Pharmacie Es-Salam', phone: '', solde: 0 },
+    { name: 'École Les Palmiers', phone: '', solde: 240000 },
+  ],
+  produits: [
+    { designation: 'PC Portable HP 15 — i5 16 Go', prix: 84000, stock: 12 },
+    { designation: 'Écran LED 24" Full HD', prix: 21000, stock: 25 },
+    { designation: 'Clavier + Souris sans fil', prix: 4200, stock: 40 },
+    { designation: 'Onduleur 850 VA', prix: 15500, stock: 8 },
+  ],
+  entreprise: {
+    name: 'Électronique Alger Center',
+    legalForm: 'SARL — Société à responsabilité limitée',
+    phone: '0550600957',
+    email: 'contact@exemple.dz',
+    address: '12 Rue Larbi Ben Mhidi',
+    city: 'Alger',
+    wilaya: '16',
+    nif: '000123456789012',
+    rc: '16/00-1234567 B 23',
+  },
   updated_at: new Date().toISOString(),
 })
 
 export const demoRelances = (): Relance[] => [
-  { client: 'SARL Batimaghreb', phone: '0550123456', type: 'impayé', montant: 68000, jours: 34 },
-  { client: 'Cafétéria El Baraka', phone: '0661234567', type: 'impayé', montant: 12500, jours: 12 },
-  { client: 'École Les Palmiers', phone: '0770600957', type: 'échéance', montant: 240000, jours: 5 },
+  { client: 'SARL Batimaghreb', phone: '0661234567', type: 'impayé', montant: 68000, jours: 34 },
+  { client: 'Cafétéria El Baraka', phone: '0770600957', type: 'impayé', montant: 12500, jours: 12 },
+  { client: 'École Les Palmiers', phone: '', type: 'échéance', montant: 240000, jours: 5 },
 ]

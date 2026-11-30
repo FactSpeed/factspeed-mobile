@@ -42,6 +42,30 @@ export interface Relance {
   jours: number
 }
 
+export interface ClientMobile {
+  name: string
+  phone: string
+  solde: number
+}
+
+export interface ProduitMobile {
+  designation: string
+  prix: number
+  stock: number
+}
+
+export interface Entreprise {
+  name: string
+  legalForm: string
+  phone: string
+  email: string
+  address: string
+  city: string
+  wilaya: string
+  nif: string
+  rc: string
+}
+
 export interface Dashboard {
   ca_jour: number
   ca_mois: number
@@ -52,6 +76,9 @@ export interface Dashboard {
   ventes_recentes: VenteRecente[]
   documents: DocumentRecent[]
   relances: Relance[]
+  clients: ClientMobile[]
+  produits: ProduitMobile[]
+  entreprise: Entreprise
   updated_at: string
 }
 
@@ -151,6 +178,9 @@ export async function chargerDashboard(): Promise<Dashboard> {
     ventes_recentes: Array.isArray(j.ventes_recentes) ? j.ventes_recentes : [],
     documents: Array.isArray(j.documents) ? j.documents : [],
     relances: Array.isArray(j.relances) ? j.relances : [],
+    clients: Array.isArray(j.clients) ? j.clients : [],
+    produits: Array.isArray(j.produits) ? j.produits : [],
+    entreprise: j.entreprise && typeof j.entreprise === 'object' ? j.entreprise : {},
     updated_at: String(j.updated_at || ''),
   }
 }
