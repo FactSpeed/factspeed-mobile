@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cleMemorisee, verifierCle, type LicenceInfo } from './lib/api'
+import logo from './assets/factspeed-logo.png'
 import DashboardScreen from './screens/Dashboard'
 import AlertesScreen from './screens/Alertes'
 import LicenceScreen from './screens/Licence'
@@ -34,7 +35,7 @@ export default function App() {
   return (
     <div className="app">
       <div className="topbar">
-        <div className="logo"><span className="fx">FS</span> FactSpeed</div>
+        <div className="logo"><img src={logo} alt="" style={{ height: 26, borderRadius: 6 }} /> FactSpeed</div>
         <div className="plan">
           <div>{lic.plan ? lic.plan.toUpperCase() : 'LICENCE'} {lic.perpetual ? '· À vie' : ''}</div>
           <div>{lic.licensee || ''}</div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { verifierCle, type LicenceInfo } from '../lib/api'
+import logo from '../assets/factspeed-logo.png'
 
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
@@ -25,7 +26,7 @@ export default function LicenceScreen({ onActive }: { onActive: (info: LicenceIn
   return (
     <div className="lic" style={{ minHeight: '100vh' }}>
       <div className="ok">
-        <div style={{ width: 64, height: 64, borderRadius: 16, background: 'linear-gradient(135deg,#0d1b3e,#1e3a8a)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 22, margin: '0 auto' }}>FS</div>
+        <img src={logo} alt="FactSpeed" style={{ width: 72, height: 72, borderRadius: 16, display: 'block', margin: '0 auto 10px' }} />
         <h1>FactSpeed Mobile</h1>
         <div className="marque">Compagnon officiel — © 2026 FactSpeed — By Infinity Pubkom</div>
       </div>

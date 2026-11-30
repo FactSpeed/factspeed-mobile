@@ -1,5 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+// UI-032 : police de marque OUTFIT — identique au logiciel de bureau
+import '@fontsource-variable/outfit'
 import App from './App'
 import './styles.css'
 
