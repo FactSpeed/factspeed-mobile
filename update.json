@@ -1,0 +1,14 @@
+{
+  "version": "2.2.0",
+  "versionCode": 20200,
+  "apkUrl": "https://github.com/FactSpeed/factspeed-mobile/releases/download/v2.2.0/FactSpeed-Mobile-2.2.0.apk",
+  "sha256": "02d0b0469c1c9579026672cf747a5c849f011972aca84967bbfd402d09b503cd",
+  "size": 3738940,
+  "publishedAt": "2026-11-30T15:20:04.308Z",
+  "notes": [
+    "L'application se met à jour elle-même : une version plus récente est proposée au démarrage, téléchargée puis installée en un seul geste, réglages conservés.",
+    "La clé enregistrée ouvre directement l'application, même hors connexion ; elle n'est effacée que si le serveur la refuse.",
+    "La version installée et la recherche de mise à jour sont affichées dans Profil.",
+    "L'écran Licence affiche l'explication d'un échec de vérification (connexion, serveur, clé)."
+  ]
+}
