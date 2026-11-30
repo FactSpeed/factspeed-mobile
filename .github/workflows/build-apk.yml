@@ -27,7 +27,8 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      - name: Tests (vitest) — gardes : tarifs en dur, bandeau démo, API 36, permissions
+      # Pas de « : » dans les noms d'étape : YAML invalide, la run échoue sans job.
+      - name: Tests (vitest) — gardes anti-erreurs (tarifs en dur, bandeau démo, API 36, permissions)
         run: npm test
 
       - name: Construire le web (Vite)
