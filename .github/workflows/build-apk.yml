@@ -65,6 +65,11 @@ jobs:
           mkdir -p sortie
           cp android/app/build/outputs/apk/release/app-release.apk sortie/FactSpeed-Mobile.apk
 
+      # Garde finale sur le FICHIER construit (pas sur la configuration) : non
+      # débogable, SDK ciblé, version, sauvegarde désactivée, signature.
+      - name: Vérifier l APK construit
+        run: node tools/apk-verifie.cjs sortie/FactSpeed-Mobile.apk
+
       - name: Upload de l'artefact
         uses: actions/upload-artifact@v4
         with:
