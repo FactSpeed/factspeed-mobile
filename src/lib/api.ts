@@ -50,8 +50,10 @@ export interface ClientMobile {
 
 export interface ProduitMobile {
   designation: string
+  reference: string
   prix: number
   stock: number
+  seuil: number
 }
 
 export interface Entreprise {
@@ -143,19 +145,31 @@ async function appel(chemin: string): Promise<any> {
   return j
 }
 
-/** Vérifie la clé de licence auprès du serveur (normalisée avec tirets). */
+/** Vérifie la clé de licence auprès du serveur (normalisée avec tirets).
+ *  Trois familles d'échec, clairement distinguées pour le client :
+ *  réseau (pas de connexion), serveur indisponible, clé refusée (motif). */
 export async function verifierCle(cle: string): Promise<LicenceInfo> {
   const propre = formatterCle(cle)
-  const res = await fetch(BASE + '/api/public/license/verify', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ license_key: propre, key: propre }),
-    signal: AbortSignal.timeout(12000),
-  })
-  const j = await res.json().catch(() => ({}))
-  if (res.status !== 200 || j?.valid !== true) {
-    throw new Error(j?.message || j?.reason === 'expired' ? 'Licence expirée — renouvelez sur factspeed.com' : 'Clé invalide ou inactive')
+  let res: Response
+  try {
+    res = await fetch(BASE + '/api/public/license/verify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ license_key: propre, key: propre }),
+      signal: AbortSignal.timeout(15000),
+    })
+  } catch (e: unknown) {
+    throw new Error('Connexion impossible — vérifiez la connexion Internet de l\u2019appareil puis réessayez.')
   }
+  if (res.status === 429) throw new Error('Trop de tentatives — réessayez dans quelques minutes.')
+  const j = await res.json().catch(() => null)
+  if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 422) {
+    throw new Error(motifRefus(j))
+  }
+  if (!res.ok || !j || typeof j !== 'object') {
+    throw new Error(`Serveur de licences indisponible (HTTP ${res.status}) — réessayez dans un instant.`)
+  }
+  if (j.valid !== true) throw new Error(motifRefus(j))
   memoriserCle(propre)
   return {
     plan: j.plan || '',
@@ -163,6 +177,16 @@ export async function verifierCle(cle: string): Promise<LicenceInfo> {
     expires_at: j.expires_at ?? null,
     perpetual: !j.expires_at,
   }
+}
+
+/** Motif de refus lisible (mêmes raisons que le logiciel de bureau). */
+function motifRefus(j: any): string {
+  const r = String(j?.reason || '')
+  if (/not_found|invalid_key/.test(r)) return 'Clé inconnue — vérifiez la saisie (elle figure dans 🔑 Licence du logiciel de bureau).'
+  if (/expired/.test(r)) return 'Licence expirée — renouvelez-la sur factspeed.com.'
+  if (/suspended|revoked/.test(r)) return 'Licence désactivée — contactez contact@factspeed.com.'
+  if (/machine_not_activated|machine_conflict/.test(r)) return 'Activez d\u2019abord cette clé dans le logiciel de bureau, puis revenez ici.'
+  return (j?.message as string) || 'Clé refusée par le serveur — contact@factspeed.com.'
 }
 
 /** Dashboard du jour (données poussées par le logiciel de bureau). */

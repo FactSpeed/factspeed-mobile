@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Écran de démarrage (avant Android 12) : logo FactSpeed centré sur son fond.
+     En couches (pas de bitmap étiré) → correct sur toutes les tailles d'écran.
+     Sous Android 12+, le système utilise windowSplashScreenBackground /
+     windowSplashScreenAnimatedIcon (voir styles.xml) avec les mêmes couleurs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/colorSplash" />
+    <item
+        android:width="108dp"
+        android:height="108dp"
+        android:gravity="center"
+        android:drawable="@mipmap/ic_launcher" />
+</layer-list>

@@ -1,54 +1,69 @@
-import { useEffect, useState } from 'react'
-import { chargerDashboard, cacheLecture, cacheEcriture, type Dashboard } from '../lib/api'
-import { demoDashboard } from '../lib/demo'
+import { useState } from 'react'
+import { BandeauSync, useDashboard } from '../lib/useDashboard'
+import { numeroWhatsApp, telAffiche } from '../lib/phone'
+import { lienWhatsApp, ouvrirLien } from '../lib/ouvrir'
 
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
 export default function ClientsScreen() {
-  const [data, setData] = useState<Dashboard | null>(() => cacheLecture())
-  const [demo, setDemo] = useState(false)
+  const { data, demo, horsLigne, err } = useDashboard()
   const [filtre, setFiltre] = useState('')
+  const [impayesSeuls, setImpayesSeuls] = useState(false)
 
-  const charger = () => {
-    chargerDashboard()
-      .then((d) => { setData(d); setDemo(false); cacheEcriture(d) })
-      .catch(() => { if (!cacheLecture()) { const d = demoDashboard(); setData(d); setDemo(true) } })
+  const clients = data?.clients ?? []
+  const nbImpayes = clients.filter((c) => c.solde > 0).length
+  const visibles = clients.filter((c) =>
+    (!impayesSeuls || c.solde > 0)
+    && (!filtre || c.name.toLowerCase().includes(filtre.toLowerCase())),
+  )
+  const entreprise = data?.entreprise?.name || ''
+
+  const ecrire = async (client: { name: string; phone: string; solde: number }) => {
+    const texte = `Bonjour ${client.name},\n\n`
+      + (client.solde > 0
+        ? `Le reste à payer sur vos documents s'élève à ${money(client.solde)} DA. `
+        : '')
+      + `Je prends de vos nouvelles de la part de ${entreprise || 'notre société'}.\n\nCordialement.`
+    await ouvrirLien(lienWhatsApp(numeroWhatsApp(client.phone), texte))
   }
-  useEffect(charger, [])
-
-  const vus = new Set<string>()
-  const clients = (data?.documents || [])
-    .filter((d) => d.client && d.client !== '—')
-    .map((d) => ({ name: d.client, total: d.total, date: d.date }))
-    .filter((c) => { if (vus.has(c.name)) return false; vus.add(c.name); return true })
-    .filter((c) => !filtre || c.name.toLowerCase().includes(filtre.toLowerCase()))
 
   return (
     <div>
-      {demo && <div className="demo">🧪 Mode démonstration — les vraies données arrivent avec la synchronisation.</div>}
+      <BandeauSync demo={demo} horsLigne={horsLigne} majAt={data?.updated_at} />
+      {err && <div className="err-box">{err}</div>}
       <div className="pad">
-        <input
-          className="in"
-          placeholder="🔍 Rechercher un client…"
-          value={filtre}
-          onChange={(e) => setFiltre(e.target.value)}
-          style={{ width: '100%', padding: '11px 13px', fontSize: 14, border: '1px solid var(--border)', borderRadius: 12, marginBottom: 12, fontFamily: 'inherit' }}
-        />
-        <div className="card">
-          <h3>Clients actifs (derniers documents)</h3>
-          {clients.length === 0 && <div className="muted" style={{ fontSize: 13 }}>Aucun client synchronisé.</div>}
-          {clients.map((c, i) => (
-            <div className="row" key={i}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600 }}>{c.name}</div>
-                <div className="sub">Dernier document : {c.date}</div>
-              </div>
-              <span className="r">{money(c.total)} DA</span>
-            </div>
-          ))}
+        <input className="search" placeholder="🔍 Rechercher un client…" value={filtre} onChange={(e) => setFiltre(e.target.value)} />
+        <div className="chips">
+          <button className={'chip' + (!impayesSeuls ? ' on' : '')} onClick={() => setImpayesSeuls(false)}>Tous · {clients.length}</button>
+          <button className={'chip' + (impayesSeuls ? ' on' : '')} onClick={() => setImpayesSeuls(true)}>Reste à payer · {nbImpayes}</button>
         </div>
-        <p className="muted" style={{ fontSize: 11, textAlign: 'center' }}>
-          La liste complète des clients (avec soldes et relances) arrive dans une prochaine version.
+        <div className="card">
+          {visibles.length === 0 && <div className="muted" style={{ fontSize: 13 }}>Aucun client ne correspond.</div>}
+          {visibles.map((c, i) => {
+            const num = numeroWhatsApp(c.phone)
+            return (
+              <div className="row" key={c.name + i}>
+                <div className="col-gauche">
+                  <div className="ellipsis" style={{ fontWeight: 600 }}>{c.name}</div>
+                  <div className="sub">{telAffiche(c.phone) || 'Pas de numéro'}</div>
+                </div>
+                {c.solde > 0
+                  ? <span className="badge red">{money(c.solde)} DA</span>
+                  : <span className="badge green">soldé</span>}
+                <button
+                  className="btn sm wa"
+                  disabled={!num}
+                  title={num ? 'Écrire sur WhatsApp' : 'Aucun numéro dans la fiche client'}
+                  onClick={() => { void ecrire(c) }}
+                >💬</button>
+              </div>
+            )
+          })}
+        </div>
+        <p className="pied">
+          {clients.length >= 200
+            ? 'Affiche les 200 clients les plus récents. Solde = factures − avoirs − règlements, comme dans le logiciel.'
+            : 'Solde = factures − avoirs − règlements, comme dans le logiciel.'}
         </p>
       </div>
     </div>

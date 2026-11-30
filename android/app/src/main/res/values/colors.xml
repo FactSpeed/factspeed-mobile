@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Couleurs de la marque FactSpeed — mêmes valeurs que l'interface
+         (variables CSS du bureau : primaire #1d4ed8, barre supérieure #0d1b3e,
+         fond des cartes #f3f5fa). Remplacent la palette indigo Capacitor. -->
+    <color name="colorPrimary">#1D4ED8</color>
+    <color name="colorPrimaryDark">#0D1B3E</color>
+    <color name="colorAccent">#1D4ED8</color>
+    <color name="colorBackground">#F3F5FA</color>
+    <color name="colorSplash">#FDFDFD</color>
+</resources>

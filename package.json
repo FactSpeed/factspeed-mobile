@@ -1,8 +1,8 @@
 {
   "name": "factspeed-mobile",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "FactSpeed Mobile — compagnon mobile officiel (dashboard + alertes) — © FactSpeed — By Infinity Pubkom",
+  "description": "FactSpeed Mobile — compagnon mobile officiel : le profil de l'entreprise synchronisé depuis le logiciel de bureau — © FactSpeed — By Infinity Pubkom",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5175",
@@ -11,15 +11,16 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/browser": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
     "@fontsource-variable/outfit": "^5.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^7.0.0",
+    "@capacitor/cli": "^8.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",

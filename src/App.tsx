@@ -1,14 +1,23 @@
 import { useEffect, useState } from 'react'
-import { cleMemorisee, memoriserCle, verifierCle, type LicenceInfo } from './lib/api'
+import { cleMemorisee, verifierCle, type LicenceInfo } from './lib/api'
 import logo from './assets/factspeed-logo.png'
 import DashboardScreen from './screens/Dashboard'
 import VentesScreen from './screens/Ventes'
 import ClientsScreen from './screens/Clients'
+import StockScreen from './screens/Stock'
 import AlertesScreen from './screens/Alertes'
 import ProfilScreen from './screens/Profil'
 import LicenceScreen from './screens/Licence'
 
-type Onglet = 'dashboard' | 'ventes' | 'clients' | 'alertes' | 'profil'
+const ONGLETS = [
+  { id: 'dashboard', icone: '📊', label: 'Tableau' },
+  { id: 'ventes', icone: '🧾', label: 'Ventes' },
+  { id: 'clients', icone: '👥', label: 'Clients' },
+  { id: 'stock', icone: '📦', label: 'Stock' },
+  { id: 'alertes', icone: '🔔', label: 'Alertes' },
+  { id: 'profil', icone: '⚙️', label: 'Profil' },
+] as const
+type Onglet = typeof ONGLETS[number]['id']
 
 export default function App() {
   const [lic, setLic] = useState<LicenceInfo | null>(null)
@@ -47,26 +56,17 @@ export default function App() {
       {onglet === 'dashboard' && <DashboardScreen />}
       {onglet === 'ventes' && <VentesScreen />}
       {onglet === 'clients' && <ClientsScreen />}
+      {onglet === 'stock' && <StockScreen />}
       {onglet === 'alertes' && <AlertesScreen />}
       {onglet === 'profil' && (
         <ProfilScreen onDeconnexion={() => { setLic(null); setOnglet('dashboard') }} />
       )}
       <div className="tabs">
-        <button className={onglet === 'dashboard' ? 'on' : ''} onClick={() => setOnglet('dashboard')}>
-          <span className="ico">📊</span>Tableau
-        </button>
-        <button className={onglet === 'ventes' ? 'on' : ''} onClick={() => setOnglet('ventes')}>
-          <span className="ico">🧾</span>Ventes
-        </button>
-        <button className={onglet === 'clients' ? 'on' : ''} onClick={() => setOnglet('clients')}>
-          <span className="ico">👥</span>Clients
-        </button>
-        <button className={onglet === 'alertes' ? 'on' : ''} onClick={() => setOnglet('alertes')}>
-          <span className="ico">🔔</span>Alertes
-        </button>
-        <button className={onglet === 'profil' ? 'on' : ''} onClick={() => setOnglet('profil')}>
-          <span className="ico">⚙️</span>Profil
-        </button>
+        {ONGLETS.map((o) => (
+          <button key={o.id} className={onglet === o.id ? 'on' : ''} onClick={() => setOnglet(o.id)}>
+            <span className="ico">{o.icone}</span>{o.label}
+          </button>
+        ))}
       </div>
     </div>
   )

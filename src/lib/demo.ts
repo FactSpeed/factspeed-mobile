@@ -42,10 +42,12 @@ export const demoDashboard = (): Dashboard => ({
     { name: 'École Les Palmiers', phone: '', solde: 240000 },
   ],
   produits: [
-    { designation: 'PC Portable HP 15 — i5 16 Go', prix: 84000, stock: 12 },
-    { designation: 'Écran LED 24" Full HD', prix: 21000, stock: 25 },
-    { designation: 'Clavier + Souris sans fil', prix: 4200, stock: 40 },
-    { designation: 'Onduleur 850 VA', prix: 15500, stock: 8 },
+    { designation: 'Toner Compatible 106A', reference: 'ELC-004-T', prix: 2900, stock: 1, seuil: 5 },
+    { designation: 'Imprimante Jet d’encre 3-en-1', reference: 'ELC-005', prix: 18500, stock: 0, seuil: 3 },
+    { designation: 'Onduleur 850 VA', reference: 'ELC-004', prix: 15500, stock: 8, seuil: 2 },
+    { designation: 'PC Portable HP 15 — i5 16 Go', reference: 'ELC-001', prix: 84000, stock: 12, seuil: 3 },
+    { designation: 'Écran LED 24" Full HD', reference: 'ELC-002', prix: 21000, stock: 25, seuil: 5 },
+    { designation: 'Clavier + Souris sans fil', reference: 'ELC-003', prix: 4200, stock: 40, seuil: 10 },
   ],
   entreprise: {
     name: 'Électronique Alger Center',
