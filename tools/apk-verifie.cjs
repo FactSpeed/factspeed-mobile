@@ -14,8 +14,10 @@ const path = require('node:path')
 const crypto = require('node:crypto')
 
 const RACINE = path.resolve(__dirname, '..')
-const apk = path.resolve(process.argv[2] || '')
-const attendue = String(process.argv[3] || '').replace(/:/g, '').toLowerCase()
+const args = process.argv.slice(2).filter((a) => a !== '--play')
+const pourPlay = process.argv.includes('--play') // variante « play » : la mise à jour intégrée doit être ABSENTE
+const apk = path.resolve(args[0] || '')
+const attendue = String(args[1] || '').replace(/:/g, '').toLowerCase()
 const problemes = []
 const note = (ok, texte) => { if (!ok) problemes.push(texte); return ok }
 
@@ -106,8 +108,14 @@ note(!!signataire, 'APK NON SIGNÉ (aucun bloc de signature v2/v3)')
 if (attendue) note(signataire === attendue, `signé par une AUTRE clé (${signataire.slice(0, 16)}…)`)
 
 const natives = [...entrees.keys()].filter((f) => f.endsWith('.so'))
-const permissions = elements.filter((e) => e.nom === 'uses-permission').map((e) => e.attrs.name)
-  .filter((n) => !String(n).startsWith('com.factspeed.mobile.'))
+const toutesPermissions = elements.filter((e) => e.nom === 'uses-permission').map((e) => e.attrs.name)
+const permissions = toutesPermissions.filter((n) => !String(n).startsWith('com.factspeed.mobile.'))
+// La mise à jour intégrée n'existe QUE dans l'APK installé directement :
+// Google Play interdit l'auto-mise à jour d'une application diffusée par le
+// Store, donc le paquet « play » ne doit pas porter REQUEST_INSTALL_PACKAGES.
+note(permissions.includes('android.permission.REQUEST_INSTALL_PACKAGES') !== pourPlay,
+  pourPlay ? 'le paquet STORE porte REQUEST_INSTALL_PACKAGES (auto-mise à jour interdite par Google Play)'
+           : 'l APK installé directement ne porte pas REQUEST_INSTALL_PACKAGES (la mise à jour intégrée ne fonctionnerait pas)')
 
 console.log('APK :', path.basename(apk), '·', buf.length, 'octets ·', entrees.size, 'fichiers')
 console.log('cible : compileSdk', manifest?.attrs.compileSdkVersion, '· minSdk', sdk?.attrs.minSdkVersion, '· targetSdk', sdk?.attrs.targetSdkVersion)

@@ -99,6 +99,41 @@ export function memoriserCle(cle: string) {
   try { localStorage.setItem('fs-cle', cle.trim()) } catch { /* jamais bloquant */ }
 }
 
+/** Dernière vérification RÉUSSIE de la clé (formule, titulaire, échéance) :
+ *  elle permet d'ouvrir l'application sans attendre le réseau. Les données,
+ *  elles, ne s'affichent que si le serveur accepte la clé. */
+export function licenceMemorisee(): LicenceInfo | null {
+  try {
+    const brut = localStorage.getItem('fs-licence')
+    if (!brut) return null
+    const j = JSON.parse(brut)
+    return { plan: String(j?.plan || ''), licensee: String(j?.licensee || ''), expires_at: j?.expires_at ?? null, perpetual: !!j?.perpetual }
+  } catch { return null }
+}
+export function memoriserLicence(info: LicenceInfo) {
+  try { localStorage.setItem('fs-licence', JSON.stringify(info)) } catch { /* jamais bloquant */ }
+}
+/** Oublie la clé ET tout ce qui en dépend (déconnexion, ou clé refusée). */
+export function oublierLicence() {
+  try { for (const k of ['fs-cle', 'fs-licence', 'fs-cache-dashboard']) localStorage.removeItem(k) } catch { /* rien */ }
+}
+
+// Catégories d'échec de la vérification — l'app ne réagit pas de la même
+// façon : seule « refus » (le serveur connaît la clé et la refuse) efface la
+// clé enregistrée ; les autres gardent tout et seront retentées.
+export type CategorieErreurLicence = 'reseau' | 'serveur' | 'refus' | 'demande'
+export class ErreurLicence extends Error {
+  categorie: CategorieErreurLicence
+  constructor(message: string, categorie: CategorieErreurLicence) {
+    super(message)
+    this.name = 'ErreurLicence'
+    this.categorie = categorie
+  }
+}
+export function estRefusDefinitif(e: unknown): boolean {
+  return e instanceof ErreurLicence && e.categorie === 'refus'
+}
+
 /** AUTO-TIRETS (demande auteur 30/11) : pendant la saisie, la clé se met en
  *  forme toute seule — « FS-XXXX-XXXX-XXXX-XXXX ». On garde uniquement les
  *  caractères alphanumériques (collage sans tirets accepté), préfixe FS
@@ -112,7 +147,7 @@ export function formatterCle(entree: string): string {
   return ('FS-' + groupes.join('-')).slice(0, 22)
 }
 
-/** Clé prête pour le serveur : formatée +净 (idem formaterCle). */
+/** Clé prête pour le serveur : formatée et nettoyée (même forme que formatterCle). */
 export function cleNettoyee(entree: string): string {
   return formatterCle(entree)
 }
@@ -158,18 +193,22 @@ export async function verifierCle(cle: string): Promise<LicenceInfo> {
       body: JSON.stringify({ license_key: propre, key: propre }),
       signal: AbortSignal.timeout(15000),
     })
-  } catch (e: unknown) {
-    throw new Error('Connexion impossible — vérifiez la connexion Internet de l\u2019appareil puis réessayez.')
+  } catch {
+    throw new ErreurLicence('Connexion impossible — vérifiez la connexion Internet de l\u2019appareil puis réessayez.', 'reseau')
   }
-  if (res.status === 429) throw new Error('Trop de tentatives — réessayez dans quelques minutes.')
+  if (res.status === 429) throw new ErreurLicence('Trop de tentatives — réessayez dans quelques minutes.', 'serveur')
   const j = await res.json().catch(() => null)
   if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 422) {
-    throw new Error(motifRefus(j))
+    const raison = String(j?.reason || '')
+    throw new ErreurLicence(motifRefus(j), /invalid_request/.test(raison) ? 'demande' : 'refus')
   }
   if (!res.ok || !j || typeof j !== 'object') {
-    throw new Error(`Serveur de licences indisponible (HTTP ${res.status}) — réessayez dans un instant.`)
+    throw new ErreurLicence(`Serveur de licences indisponible (HTTP ${res.status}) — réessayez dans un instant.`, 'serveur')
   }
-  if (j.valid !== true) throw new Error(motifRefus(j))
+  if (j.valid !== true) {
+    const raison = String(j?.reason || '')
+    throw new ErreurLicence(motifRefus(j), /invalid_request/.test(raison) ? 'demande' : 'refus')
+  }
   memoriserCle(propre)
   return {
     plan: j.plan || '',

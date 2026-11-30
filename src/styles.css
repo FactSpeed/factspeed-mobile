@@ -99,4 +99,29 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); fo
 .pied { font-size: 11px; color: var(--muted); text-align: center; margin: 4px 0 0; line-height: 1.5; }
 .wa { color: #067647; border-color: #abefc6; padding: 4px 9px; }
 .wa:disabled { color: #98a2b3; border-color: var(--border); }
-.btn:disabled { cursor: default; }
+/* Bouton (hors écran Licence) : pilule à liseré, fond blanc — même langage
+   que les cartes. « primary » = plein, couleur de la marque. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--border); background: #fff; color: var(--ink);
+  border-radius: 10px; padding: 9px 14px; font-family: inherit; font-size: 13.5px; font-weight: 600;
+  line-height: 1.25; cursor: pointer; min-height: 38px; text-align: center;
+}
+.btn:active { background: #f2f4f7; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:active { background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn.sm { padding: 6px 12px; font-size: 12.5px; border-radius: 9px; min-height: 32px; }
+.btn:disabled { cursor: default; opacity: .5; }
+
+/* ── Bandeau de mise à jour de l'application (sous la barre du haut) ── */
+.maj { background: #eff6ff; border-bottom: 1px solid #bfdbfe; color: #1e3a8a; padding: 10px 14px; }
+.maj-texte { font-size: 13px; line-height: 1.55; }
+.maj-texte .muted { color: #47556f; }
+.maj-erreur { color: var(--danger); font-weight: 600; }
+.maj-lien { background: none; border: 0; color: var(--primary); font: inherit; font-size: 12.5px; font-weight: 600; padding: 0 0 0 6px; cursor: pointer; text-decoration: underline; }
+.maj-notes { margin: 8px 0 2px; padding-left: 18px; font-size: 12.5px; line-height: 1.6; }
+.maj-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.maj-barre { height: 6px; border-radius: 999px; background: #dbeafe; margin-top: 8px; overflow: hidden; }
+.maj-barre > div { height: 100%; background: var(--primary); border-radius: 999px; transition: width .25s ease; }
+.maj-barre > .maj-barre-inconnue { width: 40%; animation: maj-aller 1.2s ease-in-out infinite alternate; }
+@keyframes maj-aller { from { margin-left: 0; } to { margin-left: 60%; } }

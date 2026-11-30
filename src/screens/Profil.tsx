@@ -1,10 +1,25 @@
 import { useState } from 'react'
 import { BandeauSync, horaire, useDashboard } from '../lib/useDashboard'
-import { cleMemorisee, type Entreprise } from '../lib/api'
+import { cleMemorisee, oublierLicence, type Entreprise } from '../lib/api'
 import { ouvrirLien } from '../lib/ouvrir'
+import type { MessageVerification } from '../lib/useMiseAJour'
 import logo from '../assets/factspeed-logo.png'
 
-export default function ProfilScreen({ onDeconnexion }: { onDeconnexion: () => void }) {
+const MESSAGE_MAJ: Record<MessageVerification, string> = {
+  '': '',
+  recherche: 'Recherche d\u2019une mise à jour…',
+  'a-jour': 'Vous avez la dernière version.',
+  disponible: 'Une nouvelle version est disponible — voir le bandeau en haut de page.',
+  indisponible: 'Vérification impossible pour le moment (connexion) — réessayez plus tard.',
+  inactive: 'Cette installation reçoit ses mises à jour par sa boutique d\u2019application.',
+}
+
+export default function ProfilScreen({ onDeconnexion, version, miseAJour, verifierMaj }: {
+  onDeconnexion: () => void
+  version: string
+  miseAJour: MessageVerification
+  verifierMaj: () => void
+}) {
   const { data, demo, horsLigne, err, rafraichir } = useDashboard()
   const [confirm, setConfirm] = useState(false)
 
@@ -32,6 +47,23 @@ export default function ProfilScreen({ onDeconnexion }: { onDeconnexion: () => v
             {data?.updated_at ? `Dernière synchronisation : ${horaire(data.updated_at)}` : 'Pas encore synchronisé'}
           </div>
           <button className="btn sm" style={{ marginTop: 8, color: 'var(--primary)', fontWeight: 600 }} onClick={rafraichir}>↻ Actualiser</button>
+        </div>
+
+        <div className="card">
+          <h3>Application</h3>
+          <div className="row">
+            <span className="muted" style={{ fontSize: 12.5 }}>Version installée</span>
+            <span className="v-droite">{version || '—'}</span>
+          </div>
+          <div className="row">
+            <span className="muted" style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>Mise à jour</span>
+            <span className="v-droite" style={{ fontSize: 12.5 }}>{MESSAGE_MAJ[miseAJour] || '—'}</span>
+          </div>
+          {miseAJour !== 'inactive' && (
+            <button className="btn sm" style={{ marginTop: 8, color: 'var(--primary)', fontWeight: 600 }} onClick={verifierMaj}>
+              Rechercher une mise à jour
+            </button>
+          )}
         </div>
 
         <div className="card">
@@ -63,7 +95,7 @@ export default function ProfilScreen({ onDeconnexion }: { onDeconnexion: () => v
             <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
               <button className="btn" style={{ flex: 1 }} onClick={() => setConfirm(false)}>Annuler</button>
               <button className="btn" style={{ flex: 1, color: 'var(--danger)', fontWeight: 700 }} onClick={() => {
-                try { localStorage.removeItem('fs-cle'); localStorage.removeItem('fs-cache-dashboard') } catch { /* ok */ }
+                oublierLicence()
                 onDeconnexion()
               }}>Confirmer</button>
             </div>

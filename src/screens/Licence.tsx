@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { verifierCle, formatterCle, type LicenceInfo } from '../lib/api'
+import { verifierCle, formatterCle, cleMemorisee, type LicenceInfo } from '../lib/api'
 import { ouvrirLien } from '../lib/ouvrir'
 import logo from '../assets/factspeed-logo.png'
 
 // Clé complète : FS- + 4 groupes de 4 (le bouton ne s'active qu'à ce moment-là).
 const CLE_COMPLETE = /^FS-(?:[A-Z0-9]{4}-){3}[A-Z0-9]{4}$/
 
-export default function LicenceScreen({ onActive }: { onActive: (info: LicenceInfo) => void }) {
-  const [cle, setCle] = useState('')
+export default function LicenceScreen({ onActive, messageInitial = '' }: { onActive: (info: LicenceInfo) => void; messageInitial?: string }) {
+  const [cle, setCle] = useState(() => formatterCle(cleMemorisee()))
   const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
+  // Première activation qui a échoué au démarrage : l'explication est déjà là.
+  const [err, setErr] = useState(messageInitial)
   const [info, setInfo] = useState<LicenceInfo | null>(null)
 
   const activer = async () => {

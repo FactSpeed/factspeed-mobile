@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Seul le dossier « update » du cache de l'application est partageable
+     (avec l'installateur d'Android, pour la mise à jour). Le modèle Capacitor
+     exposait tout le stockage externe et tout le cache : inutile ici. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
+    <cache-path name="mise_a_jour" path="update/" />
 </paths>

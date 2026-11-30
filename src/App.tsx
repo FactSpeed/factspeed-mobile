@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
-import { cleMemorisee, verifierCle, type LicenceInfo } from './lib/api'
+import { useCallback, useEffect, useState } from 'react'
+import { cleMemorisee, estRefusDefinitif, licenceMemorisee, memoriserLicence, oublierLicence, verifierCle, type LicenceInfo } from './lib/api'
+import { useMiseAJour } from './lib/useMiseAJour'
+import BandeauMaj from './components/BandeauMaj'
 import logo from './assets/factspeed-logo.png'
 import DashboardScreen from './screens/Dashboard'
 import VentesScreen from './screens/Ventes'
@@ -23,14 +25,34 @@ export default function App() {
   const [lic, setLic] = useState<LicenceInfo | null>(null)
   const [chargement, setChargement] = useState(true)
   const [onglet, setOnglet] = useState<Onglet>('dashboard')
+  const [messageInitial, setMessageInitial] = useState('')
+  const maj = useMiseAJour()
 
-  // Clé mémorisée sur l'appareil → re-vérification silencieuse au démarrage
+  // Démarrage : une clé déjà enregistrée ouvre l'application SANS attendre le
+  // réseau (dernière vérification réussie mise en mémoire), puis on la
+  // revérifie en fond. Seul un REFUS du serveur (clé inconnue, désactivée,
+  // expirée) efface la clé ; hors ligne ou serveur indisponible, tout est
+  // conservé et retenté au prochain lancement.
   useEffect(() => {
+    let actif = true
     const cle = cleMemorisee()
     if (!cle) { setChargement(false); return }
+    const ancienne = licenceMemorisee()
+    if (ancienne) { setLic(ancienne); setChargement(false) }
     verifierCle(cle)
-      .then((info) => { setLic(info); setChargement(false) })
-      .catch(() => { setChargement(false) }) // hors ligne : garde la clé, réessaie au prochain démarrage
+      .then((info) => {
+        if (!actif) return
+        memoriserLicence(info)
+        setLic(info)
+        setChargement(false)
+      })
+      .catch((e: unknown) => {
+        if (!actif) return
+        if (estRefusDefinitif(e)) { oublierLicence(); setLic(null) } // le serveur refuse cette clé
+        else if (!ancienne) setMessageInitial(e instanceof Error ? e.message : String(e)) // première activation qui échoue
+        setChargement(false)
+      })
+    return () => { actif = false }
   }, [])
 
   if (chargement) {
@@ -39,10 +61,13 @@ export default function App() {
   if (!lic) {
     return (
       <LicenceScreen
-        onActive={(info) => { setLic(info); setOnglet('dashboard') }}
+        messageInitial={messageInitial}
+        onActive={(info) => { memoriserLicence(info); setLic(info); setOnglet('dashboard') }}
       />
     )
   }
+
+  const deconnecter = () => { oublierLicence(); setLic(null); setOnglet('dashboard') }
 
   return (
     <div className="app">
@@ -53,13 +78,17 @@ export default function App() {
           <div>{lic.licensee || ''}</div>
         </div>
       </div>
+      {maj.maj && <BandeauMaj manifest={maj.maj} onPlusTard={maj.plusTard} />}
       {onglet === 'dashboard' && <DashboardScreen />}
       {onglet === 'ventes' && <VentesScreen />}
       {onglet === 'clients' && <ClientsScreen />}
       {onglet === 'stock' && <StockScreen />}
       {onglet === 'alertes' && <AlertesScreen />}
       {onglet === 'profil' && (
-        <ProfilScreen onDeconnexion={() => { setLic(null); setOnglet('dashboard') }} />
+        <ProfilScreen onDeconnexion={deconnecter}
+          version={maj.etat.active ? maj.etat.version : ''}
+          miseAJour={maj.etat.active ? maj.message : 'inactive'}
+          verifierMaj={() => { void maj.verifierMaintenant() }} />
       )}
       <div className="tabs">
         {ONGLETS.map((o) => (

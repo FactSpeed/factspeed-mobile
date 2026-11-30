@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Variante « sideload » : APK installé directement (hors Google Play), qui
+     se met à jour lui-même. Google Play interdit l'auto-mise à jour d'une
+     application diffusée par le Store : cette permission n'existe DONC PAS
+     dans la variante « play ». -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

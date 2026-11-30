@@ -14,7 +14,19 @@
   (https://developer.android.com/google/play/requirements/target-sdk).
   ⚠️ Une version précédente de ce plan annonçait l'API 35 : c'était faux pour
   une soumission aujourd'hui.
-- [x] **Une seule permission** : `android.permission.INTERNET` (garde `tests/gardes.test.ts`).
+- [x] **Permissions maîtrisées, par variante** (garde `tests/gardes.test.ts` +
+  contrôle du fichier APK construit) :
+  - le manifeste de base ne déclare qu'`android.permission.INTERNET` ;
+  - la variante **play** (paquet du Store) ne porte que `INTERNET` — elle n'a
+    **aucune** mise à jour intégrée : la règle « Device and Network Abuse »
+    interdit à une application diffusée par le Store de se mettre à jour
+    elle-même (« may not modify, replace, or update itself using any method
+    other than Google Play's update mechanism » —
+    https://support.google.com/googleplay/android-developer/answer/9888379,
+    à relire au moment de la soumission) ;
+  - la variante **sideload** (APK installé directement, hors Store) ajoute
+    `REQUEST_INSTALL_PACKAGES`, nécessaire et suffisant pour sa mise à jour
+    intégrée.
 - [x] **Marque cohérente** : nom « FactSpeed », mentions « © 2026 FactSpeed — By
   Infinity Pubkom », icône adaptative et écran de démarrage au logo officiel,
   thème clair (l'app n'a pas de mode sombre).
@@ -43,6 +55,24 @@ L'APK est construit par GitHub Actions : aucune vérification sur appareil n'a
       « démonstration » puis les vraies données arrivent.
 - [ ] Rotation de l'écran, clavier qui s'ouvre sur l'écran Licence.
 - [ ] Comportement de la touche Retour (Android 13+ « retour prédictif »).
+- [ ] **Mise à jour intégrée** (variante sideload uniquement — jamais testée
+  sur un appareil, la CI ne fait que la compiler) :
+  - [ ] Version installée affichée dans Profil = celle de l'APK ;
+    « Rechercher une mise à jour » dit « Vous avez la dernière version ».
+  - [ ] Installer la version précédente, publier une version plus récente :
+    le bandeau apparaît au démarrage.
+  - [ ] « Télécharger » : la progression avance, puis Android demande
+    « Installer » ; après installation l'app rouvre sur la nouvelle version
+    **avec la clé conservée** (données conservées = même clé de signature).
+  - [ ] Android 8 à 16 : le premier essai propose « Ouvrir le réglage »,
+    l'écran « Installer des applications inconnues » s'ouvre sur FactSpeed ;
+    après autorisation et retour, l'installateur démarre tout seul.
+  - [ ] « Annuler » pendant le téléchargement, « Plus tard », l'installateur
+    annulé : le bandeau redevient utilisable (aucun état sans bouton).
+  - [ ] Hors connexion : « Vérification impossible » — jamais « à jour ».
+  - [ ] Le paquet **play** construit par `./gradlew bundlePlayRelease` ne
+    porte pas `REQUEST_INSTALL_PACKAGES`, et Profil y indique que les mises
+    à jour viennent de la boutique.
 
 ## 3) Compte développeur — DÉCISION À PRENDRE
 
@@ -57,16 +87,23 @@ L'APK est construit par GitHub Actions : aucune vérification sur appareil n'a
 
 ## 4) Paquet signé (AAB)
 
-- [ ] Générer **une seule fois** la clé d'envoi et la conserver hors du dépôt
-      (coffre) : `keytool -genkeypair -v -keystore factspeed-upload.keystore
-      -alias factspeed -keyalg RSA -keysize 2048 -validity 10000`
-- [ ] Secrets GitHub (dépôt factspeed-mobile) : `UPLOAD_KEYSTORE_BASE64`,
-      `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-- [ ] Ajouter `signingConfigs release` + tâche `bundleRelease` dans le workflow
-      (bloc « PLAY STORE » commenté dans `.github/workflows/build-apk.yml`).
-- [ ] Activer **Play App Signing** dans la Console.
-- L'APK de la CI reste signé « debug » : il sert à l'installation directe
-      uniquement, jamais à une soumission Play.
+- [x] **Clé de signature générée une fois** (RSA 2048, alias `factspeed`),
+  conservée dans le coffre de l'auteur
+  (`~/.factspeed-vault/factspeed-mobile/`) — jamais dans le dépôt.
+- [x] Secrets GitHub du dépôt : `FX_KEYSTORE_B64`, `FX_KEYSTORE_PASSWORD`.
+- [x] `signingConfigs release` dans `android/app/build.gradle` ; **l'APK de la
+  CI est une version de release signée par cette clé** (contrôle sur le
+  fichier : `node tools/apk-verifie.cjs`). Une version précédente de ce plan
+  disait « signé debug » : faux depuis la v2.1.1.
+- [ ] Paquet du Store : `./gradlew bundlePlayRelease` (variante **play**, sans
+  mise à jour intégrée) — à ajouter au workflow au moment de la soumission.
+- [ ] Activer **Play App Signing** dans la Console (la clé du coffre devient
+  alors la clé d'envoi ; Google garde la clé de signature finale — la
+  conserver aussi dans le coffre).
+- ⚠️ Une fois Play App Signing activé, l'APK sideload et l'app du Store sont
+  signés par des clés **différentes** : ils ne peuvent pas s'installer l'un
+  par-dessus l'autre. L'un des deux doit être désinstallé d'abord (la clé de
+  licence est à ressaisir).
 
 ## 5) Côté site — bloque la soumission
 

@@ -3,6 +3,7 @@ name: Build APK Android
 on:
   push:
     branches: [main]
+    tags: ['v*']   # un tag « vX.Y.Z » publie la release + le manifeste de mise à jour
   workflow_dispatch:
 
 permissions:
@@ -57,16 +58,22 @@ jobs:
           export ORG_GRADLE_PROJECT_FX_KEYSTORE_FILE="$RUNNER_TEMP/factspeed-mobile-signing.p12"
           export ORG_GRADLE_PROJECT_FX_KEYSTORE_PASSWORD="$FX_KEYSTORE_PASSWORD"
           export ORG_GRADLE_PROJECT_FX_KEY_ALIAS=factspeed
-          ./gradlew assembleRelease --no-daemon
+          # Variante « sideload » : l'APK installé directement, avec mise à jour
+          # intégrée. La variante « play » (paquet pour Google Play, sans
+          # auto-mise à jour) se construit par bundlePlayRelease.
+          ./gradlew assembleSideloadRelease --no-daemon
           rm -f "$RUNNER_TEMP/factspeed-mobile-signing.p12"
 
       - name: Renommer l'APK
         run: |
           mkdir -p sortie
-          cp android/app/build/outputs/apk/release/app-release.apk sortie/FactSpeed-Mobile.apk
+          VERSION="$(node -p "require('./package.json').version")"
+          cp android/app/build/outputs/apk/sideload/release/app-sideload-release.apk sortie/FactSpeed-Mobile.apk
+          cp sortie/FactSpeed-Mobile.apk "sortie/FactSpeed-Mobile-${VERSION}.apk"
 
       # Garde finale sur le FICHIER construit (pas sur la configuration) : non
-      # débogable, SDK ciblé, version, sauvegarde désactivée, signature.
+      # débogable, SDK ciblé, version, sauvegarde désactivée, signature,
+      # permission de mise à jour intégrée.
       - name: Vérifier l APK construit
         run: node tools/apk-verifie.cjs sortie/FactSpeed-Mobile.apk
 
@@ -76,13 +83,23 @@ jobs:
           name: FactSpeed-Mobile-APK
           path: sortie/FactSpeed-Mobile.apk
 
+      # Sur un tag de version : release GitHub avec l'APK nommé par version,
+      # puis manifeste de mise à jour (update.json) que les installations lisent.
       - name: Joindre à la release (tags uniquement)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: sortie/FactSpeed-Mobile.apk
+          files: sortie/FactSpeed-Mobile-*.apk
 
-      # PLAY STORE : la même clé signe le paquet .aab — ajouter la tâche
-      # `./gradlew bundleRelease` et téléverser
-      # android/app/build/outputs/bundle/release/app-release.aab.
+      - name: Publier le manifeste de mise à jour (tags uniquement)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          node tools/publier-maj.cjs "sortie/FactSpeed-Mobile-${VERSION}.apk"
+
+      # PLAY STORE : la même clé signe le paquet .aab — `./gradlew
+      # bundlePlayRelease`, puis node tools/apk-verifie.cjs <apk play> --play
+      # (le paquet ne doit PAS porter REQUEST_INSTALL_PACKAGES).
 

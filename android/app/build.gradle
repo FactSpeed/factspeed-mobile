@@ -7,16 +7,27 @@ android {
         applicationId "com.factspeed.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Version de l'application Android = version du package.json (2.1.1 →
-        // 20101). Les deux doivent avancer ensemble (garde : tests/gardes.test.ts).
-        versionCode 20101
-        versionName "2.1.1"
+        // Version de l'application Android = version du package.json (2.2.0 →
+        // 20200). Les deux doivent avancer ensemble (garde : tests/gardes.test.ts).
+        versionCode 20200
+        versionName "2.2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+    // Deux distributions, un seul code :
+    //   • sideload — APK installé directement (hors Store) : il porte la
+    //     permission REQUEST_INSTALL_PACKAGES (src/sideload/AndroidManifest.xml)
+    //     et se met à jour lui-même ;
+    //   • play — paquet pour Google Play, qui interdit l'auto-mise à jour :
+    //     permission absente, le plugin AppUpdate se déclare inactif.
+    flavorDimensions "distribution"
+    productFlavors {
+        sideload { dimension "distribution" }
+        play { dimension "distribution" }
     }
     signingConfigs {
         release {
