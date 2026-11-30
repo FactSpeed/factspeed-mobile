@@ -38,16 +38,32 @@ jobs:
       - name: Synchroniser Capacitor (web → android)
         run: npx cap sync android
 
-      - name: Construire l'APK (debug, installable)
+      # Version RELEASE signée (jamais une version de débogage : elle laisse
+      # lire les données privées de l'app, dont la clé de licence). Le magasin
+      # et son mot de passe viennent des secrets du dépôt ; Gradle les reçoit
+      # par des variables d'environnement ORG_GRADLE_PROJECT_*.
+      - name: Construire l'APK de release signé
+        env:
+          FX_KEYSTORE_B64: ${{ secrets.FX_KEYSTORE_B64 }}
+          FX_KEYSTORE_PASSWORD: ${{ secrets.FX_KEYSTORE_PASSWORD }}
         run: |
+          if [ -z "$FX_KEYSTORE_B64" ] || [ -z "$FX_KEYSTORE_PASSWORD" ]; then
+            echo "Secrets de signature absents (FX_KEYSTORE_B64, FX_KEYSTORE_PASSWORD)" >&2
+            exit 1
+          fi
+          echo "$FX_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/factspeed-mobile-signing.p12"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          export ORG_GRADLE_PROJECT_FX_KEYSTORE_FILE="$RUNNER_TEMP/factspeed-mobile-signing.p12"
+          export ORG_GRADLE_PROJECT_FX_KEYSTORE_PASSWORD="$FX_KEYSTORE_PASSWORD"
+          export ORG_GRADLE_PROJECT_FX_KEY_ALIAS=factspeed
+          ./gradlew assembleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/factspeed-mobile-signing.p12"
 
       - name: Renommer l'APK
         run: |
           mkdir -p sortie
-          cp android/app/build/outputs/apk/debug/app-debug.apk sortie/FactSpeed-Mobile.apk
+          cp android/app/build/outputs/apk/release/app-release.apk sortie/FactSpeed-Mobile.apk
 
       - name: Upload de l'artefact
         uses: actions/upload-artifact@v4
@@ -61,7 +77,7 @@ jobs:
         with:
           files: sortie/FactSpeed-Mobile.apk
 
-      # PLAY STORE (quand le compte développeur + keystore seront prêts) :
-      # décoder FACTSPEED_UPLOAD_KEYSTORE (base64) via les secrets, ajouter
-      # signingConfigs release, puis ./gradlew bundleRelease → .aab signé.
+      # PLAY STORE : la même clé signe le paquet .aab — ajouter la tâche
+      # `./gradlew bundleRelease` et téléverser
+      # android/app/build/outputs/bundle/release/app-release.aab.
 

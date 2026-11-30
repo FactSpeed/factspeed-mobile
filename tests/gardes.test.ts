@@ -52,6 +52,35 @@ describe('compatibilité Android', () => {
     const manifest = lire('android/app/src/main/AndroidManifest.xml')
     expect([...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1])).toEqual(['android.permission.INTERNET'])
   })
+  it('la version Android suit la version du package.json (versionName + versionCode)', () => {
+    const pkg = JSON.parse(lire('package.json')).version as string
+    const g = lire('android/app/build.gradle')
+    expect(g).toContain(`versionName "${pkg}"`)
+    const [maj, min, patch] = pkg.split('.').map(Number)
+    expect(g).toContain(`versionCode ${maj * 10000 + min * 100 + patch}`)
+  })
+  it('la version de release est signée par la clé du coffre (jamais dans le dépôt)', () => {
+    const g = lire('android/app/build.gradle')
+    expect(g).toMatch(/release\s*\{[\s\S]*?signingConfig signingConfigs\.release/)
+    // Aucun magasin ni mot de passe en clair dans le dépôt
+    const coupables: string[] = []
+    const parcourir = (d: string): void => {
+      for (const e of fs.readdirSync(path.join(process.cwd(), d), { withFileTypes: true })) {
+        if (e.name === 'node_modules' || e.name === '.git' || e.name === 'dist') continue
+        const p = d + '/' + e.name
+        if (e.isDirectory()) parcourir(p)
+        else if (/\.(p12|jks|keystore|pem|key)$/.test(e.name)) coupables.push(p)
+      }
+    }
+    parcourir('.')
+    expect(coupables, 'fichiers de clé dans le dépôt : ' + coupables.join(', ')).toEqual([])
+  })
+  it('le workflow construit une release signée, jamais une version de débogage', () => {
+    const w = lire('.github/workflows/build-apk.yml')
+    expect(w).toContain('assembleRelease')
+    expect(w).toContain('secrets.FX_KEYSTORE_B64')
+    expect(w).not.toMatch(/assembleDebug/)
+  })
   it('les zones sûres (encoche, barre de navigation) sont respectées', () => {
     const css = lire('src/styles.css')
     expect(css).toContain('env(safe-area-inset-top)')
