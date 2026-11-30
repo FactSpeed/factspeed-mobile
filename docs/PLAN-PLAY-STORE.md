@@ -1,72 +1,117 @@
-# PLAN PLAY STORE — conformité Google Play Developers (FactSpeed Mobile)
+# PLAN PLAY STORE — FactSpeed Mobile (Android)
 
-> Objectif : publier FactSpeed Mobile sur Google Play en respectant TOUTES
-> les règles Google Play Developers (état des règles 2026). Coche chaque case
-> au fur et à mesure — rien ne part sur le Play sans cochage complet.
+> But : publier FactSpeed Mobile sur Google Play sans enfreindre les règles du
+> programme pour les développeurs. État au 30/11/2026. Chaque case à cocher ne
+> l'est que sur une preuve. Les points marqués **à vérifier** dépendent de pages
+> Google qui changent : les relire au moment de l'inscription.
 
-## 1) Compte développeur — DÉCISION CLÉE
+## 1) Ce qui est FAIT dans le dépôt (vérifiable)
 
-- **25 $** (frais uniques) pour ouvrir le compte.
-- ⚠️ **Règle 2023+ : un compte PERSONNEL nouveau doit exécuter un test fermé
-  avec au moins 20 testeurs pendant 14 jours** avant de pouvoir demander la
-  production.
-- **Recommandation : compte ORGANISATION** (Infinity Pubkom) — vérification
-  D-U-N-S (numéro d'entreprise, gratuit, 2-4 semaines d'obtention) → **EXEMPT
-  du test 20 testeurs**.
-- [ ] Décider : organisation (D-U-N-S) OU personnel + test fermé 20×14 j.
-- [ ] Créer le compte sur play.google.com/console.
+- [x] **Cible Android 16 (API 36)** — `android/variables.gradle` (`compileSdkVersion`
+  et `targetSdkVersion` = 36), Android 7.0 et plus (`minSdkVersion` 24).
+  Raison : depuis le **31/08/2026**, Google Play refuse toute nouvelle app ou
+  mise à jour qui cible moins que l'API 36
+  (https://developer.android.com/google/play/requirements/target-sdk).
+  ⚠️ Une version précédente de ce plan annonçait l'API 35 : c'était faux pour
+  une soumission aujourd'hui.
+- [x] **Une seule permission** : `android.permission.INTERNET` (garde `tests/gardes.test.ts`).
+- [x] **Marque cohérente** : nom « FactSpeed », mentions « © 2026 FactSpeed — By
+  Infinity Pubkom », icône adaptative et écran de démarrage au logo officiel,
+  thème clair (l'app n'a pas de mode sombre).
+- [x] **La clé de licence ne quitte pas l'appareil par une sauvegarde système**
+  (`allowBackup="false"` + règles d'extraction `data_extraction_rules.xml`).
+- [x] **Lien vers la politique de confidentialité** dans l'app (écran Licence
+  et écran Profil).
+- [x] **Aucun tarif écrit en dur** (les tarifs font foi sur factspeed.com ;
+  garde de test).
+- [x] **Fonctionnalité réelle** (pas une simple page web, pas de contenu répété).
 
-## 2) Technique — DÉJÀ CONFORME dans le dépôt
+## 2) Ce qui N'A PAS ENCORE été testé — à faire sur un vrai téléphone
 
-- [x] **Target API 35** (Capacitor 7 : compileSdk 35, targetSdk 35 — exigence
-  Play « nouvelle app = API dans l'année ») ✓ variables.gradle.
-- [x] **Permission INTERNET seule** (manifest minimal — Data safety simple).
-- [x] 64 bits : ABIs par défaut du template (arm64-v8a inclus) ✓.
-- [x] Fonctionnalités réelles (dashboard, ventes, clients, alertes, cache
-  hors-ligne) — pas une simple page web (règle Spam/Minimum functionality) ✓.
-- [ ] **AAB signé** pour l'envoi Play (l'APK debug reste pour l'installation
-  directe) :
-  - [ ] Générer UNE FOIS la clé d'upload :
-        `keytool -genkeypair -v -keystore factspeed-upload.keystore -alias factspeed -keyalg RSA -keysize 2048 -validity 10000`
-  - [ ] Secrets GitHub : `UPLOAD_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
-        `KEY_ALIAS`, `KEY_PASSWORD`.
-  - [ ] Décommenter le bloc signingConfigs dans le workflow (bloc Play Store).
-  - [ ] Jouer `bundleRelease` → `.aab` signé → Play Console.
-- [ ] **Play App Signing** : activer dans la Console (Google garde la clé de
-  production, l'upload key signe les envois).
+L'APK est construit par GitHub Actions : aucune vérification sur appareil n'a
+été faite à ce jour. Avant toute soumission, installer l'APK et vérifier :
 
-## 3) Contenu Play Console — à remplir
+- [ ] L'app s'ouvre, l'écran de démarrage affiche le logo FactSpeed.
+- [ ] L'icône sur l'écran d'accueil est correcte (forme adaptative, signe non rogné).
+- [ ] Saisie de la clé : les tirets s'ajoutent, la vérification aboutit
+      (nécessite le côté site — § 5).
+- [ ] Android 15/16 : rien n'est caché sous la barre de statut, l'encoche ni la
+      barre de navigation (haut et bas de page).
+- [ ] Le bouton « 💬 » ouvre bien WhatsApp avec le bon numéro et le message.
+- [ ] Écran petit (360 dp de large) et grand (tablette) : les 6 onglets tiennent.
+- [ ] Hors ligne au premier lancement, puis retour du réseau : le bandeau
+      « démonstration » puis les vraies données arrivent.
+- [ ] Rotation de l'écran, clavier qui s'ouvre sur l'écran Licence.
+- [ ] Comportement de la touche Retour (Android 13+ « retour prédictif »).
 
-- [ ] **Politique de confidentialité** : URL OBLIGATOIRE → factspeed.com/confidentialite
-  (publiée côté site — vérifier qu'elle mentionne : clé de licence, résumé
-  d'activité poussé quotidiennement, AUCUNE donnée client stockée sur nos
-  serveurs, email de licence optionnel).
-- [ ] **Data safety** (déclarations) :
-  - Collecté : identifiant de licence (clé), résumé d'activité (CA/ventes/
-    stock — données de l'ENTREPRISE, pas de particuliers), email (optionnel).
-  - Non partagé avec des tiers. Non vendu. Chiffrement en transit (HTTPS) ✓.
-  - Suppression : le client contrôle (libération de poste depuis l'espace
-    client + demande support).
-- [ ] **Questionnaire de classification** (contenu : tout public, aucune
-  violence/argent réel dans l'app — les achats se font HORS de l'app).
-- [ ] **Annonces publicitaires** : aucune.
-- [ ] **Fiche store** : nom « FactSpeed Mobile », description FR (+AR),
-  icône 512×512 (build/icons/icon-512.png), image de présentation
-  1024×500, 2-8 captures d'écran du téléphone.
-- [ ] **Achats** : l'app ne vend RIEN en interne (aucun Play Billing requis) —
-  la licence achète sur factspeed.com (produit utilisé hors du mobile) :
-  le lien externe est autorisé, ne PAS écrire « acheter dans l'app ».
+## 3) Compte développeur — DÉCISION À PRENDRE
 
-## 4) Règles de contenu à respecter en continu
+- Frais d'inscription uniques (25 $ USD à vérifier sur la page Google Play Console).
+- **Compte personnel** créé récemment : Google impose un test fermé avec un
+  nombre minimal de testeurs pendant 14 jours avant de pouvoir publier
+  (**à vérifier** : le nombre en vigueur sur la page « Exigences de test ”.
+- **Compte organisation** (Infinity Pubkom) : numéro **D-U-N-S** de l'entreprise
+  demandé par Google (délai d'obtention variable — **à vérifier**), et pas
+  d'exigence de test fermé à ma connaissance (**à vérifier**).
+- [ ] Décider, puis créer le compte sur play.google.com/console.
 
-- Marque : « FactSpeed — By Infinity Pubkom » cohérente partout (fiche = app) ✓.
-- Aucune donnée de particuliers collectée à l'insu (relances = clients de
-  L'ENTREPRISE de l'utilisateur, jamais transmis à Google ni exploités).
-- Mises à jour : même politique de confidentialité, changelog honnête.
-- En cas de refus Google : le courriel du Play Console liste la raison
-  exacte — corriger puis renvoyer (pas de nouveau compte).
+## 4) Paquet signé (AAB)
 
-## 5) Installation directe (APK, hors Play) — reste possible
+- [ ] Générer **une seule fois** la clé d'envoi et la conserver hors du dépôt
+      (coffre) : `keytool -genkeypair -v -keystore factspeed-upload.keystore
+      -alias factspeed -keyalg RSA -keysize 2048 -validity 10000`
+- [ ] Secrets GitHub (dépôt factspeed-mobile) : `UPLOAD_KEYSTORE_BASE64`,
+      `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+- [ ] Ajouter `signingConfigs release` + tâche `bundleRelease` dans le workflow
+      (bloc « PLAY STORE » commenté dans `.github/workflows/build-apk.yml`).
+- [ ] Activer **Play App Signing** dans la Console.
+- L'APK de la CI reste signé « debug » : il sert à l'installation directe
+      uniquement, jamais à une soumission Play.
 
-L'APK debug de la CI s'installe sur n'importe quel Android (« sources
-inconnues ») — canal « early access » pour les clients avancés.
+## 5) Côté site — bloque la soumission
+
+- [ ] `GET /api/public/mobile/dashboard` + stockage du digest, et `/verify`
+      acceptant une requête sans `machine_id` (note au site dans le dépôt du
+      logiciel : `docs/NOTE-SITE-CAISSE-PRO.md`, section MOBILE). Sans cela,
+      l'app ne montre que sa démonstration : une app qui n'apporte aucune
+      fonctionnalité réelle serait refusée.
+- [ ] **Politique de confidentialité** publiée à une URL publique
+      (`factspeed.com/confidentialite`) qui décrit précisément : la clé de
+      licence, le résumé d'activité, **les noms et téléphones des clients de
+      l'abonné** envoyés par son logiciel, la durée de conservation, et **comment
+      demander la suppression**.
+
+## 6) Déclaration « Sécurité des données » (Play Console) — brouillon
+
+À remplir dans la Console en reprenant les catégories proposées :
+
+| Donnée | Transmise au serveur factspeed.com ? | Stockée côté serveur ? |
+|---|---|---|
+| Clé de licence (identifiant de l'abonnement) | oui | oui (table licences) |
+| E-mail de l'abonné | oui | oui |
+| Nom, téléphone et solde des **clients de l'abonné** (≤ 200) | oui (digest quotidien) | oui, tant que la licence est active |
+| Identité de l'entreprise (nom, adresse, NIF, RC) | oui | oui |
+| Chiffre d'affaires, documents, stock (≤ 20 / ≤ 100 lignes) | oui | oui |
+
+- Chiffrement en transit (HTTPS) ; non partagée avec des tiers ; non vendue.
+- Suppression : à prévoir côté serveur (licences révoquées / à la demande) et
+  à décrire dans la politique de confidentialité.
+- ⚠️ Une version précédente de ce plan disait « aucune donnée de particuliers » :
+  faux depuis que le digest contient les clients de l'abonné.
+
+## 7) Fiche Play Console
+
+- [ ] Classification du contenu (tout public ; aucun achat intégré).
+- [ ] Pas de publicité.
+- [ ] Description FR (+ AR), icône 512×512 (logo officiel), illustration
+      1024×500, 2 à 8 captures d'écran **réelles** prises sur le téléphone.
+- [ ] Achats : l'app ne vend rien en interne. La licence s'achète sur
+      factspeed.com, pour un logiciel utilisé hors de l'app (**à vérifier** dans
+      la rubrique « Paiements » des règles au moment de la soumission).
+
+## 8) En continu
+
+- Toute nouvelle donnée envoyée au serveur = mise à jour de la politique de
+  confidentialité ET de la déclaration « Sécurité des données ».
+- En cas de refus : le message du Play Console donne la raison exacte — corriger
+  et renvoyer ; ne jamais créer un second compte pour contourner.
