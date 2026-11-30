@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { cleMemorisee, verifierCle, type LicenceInfo } from './lib/api'
 import logo from './assets/factspeed-logo.png'
 import DashboardScreen from './screens/Dashboard'
+import VentesScreen from './screens/Ventes'
+import ClientsScreen from './screens/Clients'
 import AlertesScreen from './screens/Alertes'
 import LicenceScreen from './screens/Licence'
 
-type Onglet = 'dashboard' | 'alertes' | 'licence'
+type Onglet = 'dashboard' | 'ventes' | 'clients' | 'alertes' | 'licence'
 
 export default function App() {
   const [lic, setLic] = useState<LicenceInfo | null>(null)
@@ -42,6 +44,8 @@ export default function App() {
         </div>
       </div>
       {onglet === 'dashboard' && <DashboardScreen />}
+      {onglet === 'ventes' && <VentesScreen />}
+      {onglet === 'clients' && <ClientsScreen />}
       {onglet === 'alertes' && <AlertesScreen />}
       {onglet === 'licence' && lic && (
         <div className="pad">
@@ -60,6 +64,12 @@ export default function App() {
       <div className="tabs">
         <button className={onglet === 'dashboard' ? 'on' : ''} onClick={() => setOnglet('dashboard')}>
           <span className="ico">📊</span>Tableau
+        </button>
+        <button className={onglet === 'ventes' ? 'on' : ''} onClick={() => setOnglet('ventes')}>
+          <span className="ico">🧾</span>Ventes
+        </button>
+        <button className={onglet === 'clients' ? 'on' : ''} onClick={() => setOnglet('clients')}>
+          <span className="ico">👥</span>Clients
         </button>
         <button className={onglet === 'alertes' ? 'on' : ''} onClick={() => setOnglet('alertes')}>
           <span className="ico">🔔</span>Alertes

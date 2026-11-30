@@ -19,21 +19,40 @@ export interface VenteRecente {
   client: string
 }
 
+export interface PointCa7j {
+  date: string
+  ca: number
+  ventes: number
+}
+
+export interface DocumentRecent {
+  number: string
+  type: string
+  date: string
+  client: string
+  total: number
+  mode: string
+}
+
+export interface Relance {
+  client: string
+  phone: string
+  type: 'impayé' | 'échéance'
+  montant: number
+  jours: number
+}
+
 export interface Dashboard {
   ca_jour: number
   ca_mois: number
   ventes_jour: number
   ventes_mois: number
+  ca_7j: PointCa7j[]
   stock_bas: StockBas[]
   ventes_recentes: VenteRecente[]
+  documents: DocumentRecent[]
+  relances: Relance[]
   updated_at: string
-}
-
-export interface Relance {
-  client: string
-  type: 'impayé' | 'échéance'
-  montant: number
-  jours: number
 }
 
 export interface LicenceInfo {
@@ -51,7 +70,20 @@ export function memoriserCle(cle: string) {
   try { localStorage.setItem('fs-cle', cle.trim()) } catch { /* jamais bloquant */ }
 }
 
-/** Appel authentifié par la clé de licence. */
+/** Cache hors-ligne : le dernier digest s'affiche INSTANTANÉMENT au
+ *  démarrage, puis on rafraîchit depuis le serveur. */
+export function cacheLecture(): Dashboard | null {
+  try {
+    const brut = localStorage.getItem('fs-cache-dashboard')
+    return brut ? (JSON.parse(brut) as Dashboard) : null
+  } catch { return null }
+}
+export function cacheEcriture(d: Dashboard) {
+  try { localStorage.setItem('fs-cache-dashboard', JSON.stringify(d)) } catch { /* quota */ }
+}
+
+/** Appel authentifié par la clé de licence (CapacitorHttp : natif sur
+ *  Android/iOS — aucun CORS). */
 async function appel(chemin: string): Promise<any> {
   const cle = cleMemorisee()
   const res = await fetch(BASE + chemin, {
@@ -95,8 +127,11 @@ export async function chargerDashboard(): Promise<Dashboard> {
     ca_mois: Number(j.ca_mois) || 0,
     ventes_jour: Number(j.ventes_jour) || 0,
     ventes_mois: Number(j.ventes_mois) || 0,
+    ca_7j: Array.isArray(j.ca_7j) ? j.ca_7j : [],
     stock_bas: Array.isArray(j.stock_bas) ? j.stock_bas : [],
     ventes_recentes: Array.isArray(j.ventes_recentes) ? j.ventes_recentes : [],
+    documents: Array.isArray(j.documents) ? j.documents : [],
+    relances: Array.isArray(j.relances) ? j.relances : [],
     updated_at: String(j.updated_at || ''),
   }
 }
