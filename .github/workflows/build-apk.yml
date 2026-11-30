@@ -55,3 +55,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: sortie/FactSpeed-Mobile.apk
+
+      # PLAY STORE (quand le compte développeur + keystore seront prêts) :
+      # décoder FACTSPEED_UPLOAD_KEYSTORE (base64) via les secrets, ajouter
+      # signingConfigs release, puis ./gradlew bundleRelease → .aab signé.
+

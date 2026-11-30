@@ -58,6 +58,9 @@ export default function LicenceScreen({ onActive }: { onActive: (info: LicenceIn
         affichées ici proviennent de votre ordinateur (synchronisation quotidienne) —
         vos données restent chez vous.
       </p>
+      <p style={{ fontSize: 12 }}>
+        🔒 Confidentialité : <a href="https://factspeed.com/confidentialite" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>factspeed.com/confidentialite</a>
+      </p>
       <p style={{ fontSize: 11, color: 'var(--muted)' }}>
         Pas encore de licence ? <b>Essai gratuit 10 jours</b> depuis le logiciel de bureau ·
         Pro {money(12000)} DA/an · Duo {money(60000)} · Business {money(72000)} — factspeed.com ·
