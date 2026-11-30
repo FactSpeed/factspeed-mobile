@@ -180,8 +180,14 @@ export async function verifierCle(cle: string): Promise<LicenceInfo> {
 }
 
 /** Motif de refus lisible (mêmes raisons que le logiciel de bureau). */
-function motifRefus(j: any): string {
+export function motifRefus(j: any): string {
   const r = String(j?.reason || '')
+  if (/invalid_request/.test(r)) {
+    // Mesuré le 30/11/2026 : le site répond 400 invalid_request à toute
+    // vérification SANS machine_id — donc à chaque demande venue d'un
+    // téléphone. Ce n'est pas la clé du client qui est en cause.
+    return 'Le serveur n\u2019accepte pas encore la vérification depuis un téléphone (mise à jour de factspeed.com en attente). Votre clé n\u2019est pas en cause — réessayez plus tard.'
+  }
   if (/not_found|invalid_key/.test(r)) return 'Clé inconnue — vérifiez la saisie (elle figure dans 🔑 Licence du logiciel de bureau).'
   if (/expired/.test(r)) return 'Licence expirée — renouvelez-la sur factspeed.com.'
   if (/suspended|revoked/.test(r)) return 'Licence désactivée — contactez contact@factspeed.com.'

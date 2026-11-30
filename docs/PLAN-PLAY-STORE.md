@@ -49,7 +49,7 @@ L'APK est construit par GitHub Actions : aucune vérification sur appareil n'a
 - Frais d'inscription uniques (25 $ USD à vérifier sur la page Google Play Console).
 - **Compte personnel** créé récemment : Google impose un test fermé avec un
   nombre minimal de testeurs pendant 14 jours avant de pouvoir publier
-  (**à vérifier** : le nombre en vigueur sur la page « Exigences de test ”.
+  (**à vérifier** : le nombre en vigueur sur la page « Exigences de test »).
 - **Compte organisation** (Infinity Pubkom) : numéro **D-U-N-S** de l'entreprise
   demandé par Google (délai d'obtention variable — **à vérifier**), et pas
   d'exigence de test fermé à ma connaissance (**à vérifier**).
