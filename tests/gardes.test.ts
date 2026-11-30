@@ -198,6 +198,19 @@ describe('mise à jour intégrée de l application (v2.2.0)', () => {
     const v = lire('tools/apk-verifie.cjs')
     expect(v).toContain("permissions.includes('android.permission.REQUEST_INSTALL_PACKAGES') !== pourPlay")
   })
+  it('l outil de livraison ne met JAMAIS le jeton GitHub sur une ligne de commande ni dans une sortie', () => {
+    // Vu le 30/11/2026 : un échec de curl a réimprimé la commande complète,
+    // jeton en clair, dans le journal de la session. Le jeton passe désormais
+    // par l'entrée standard de curl (-K -) et toute sortie est filtrée.
+    const t = lire('tools/ci-livrer-apk.cjs')
+    expect(t).not.toMatch(/['"]-H['"],\s*['"]authorization/)
+    expect(t).toMatch(/'-K', '-'/)
+    expect(t).toContain('const sansJeton = (s) => String(s).split(tok)')
+    for (const m of t.matchAll(/console\.(log|error)\(([^\n]*)\)/g)) {
+      const args = m[2]
+      if (/e\.message|\bmsg\b/.test(args)) expect(args, args).toContain('sansJeton(')
+    }
+  })
   it('aucune séquence d échappement (\\u2019…) dans du texte JSX — elle s affiche telle quelle au client', () => {
     // Vu sur capture le 30/11/2026 : « Pour l\u2019installer » affiché en toutes lettres.
     // Un \uXXXX n est interprété que dans une chaîne JavaScript (entre { } ou

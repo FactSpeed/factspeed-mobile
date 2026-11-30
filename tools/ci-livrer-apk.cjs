@@ -32,12 +32,29 @@ const api = async (p) => {
         req.end()
       })
     } catch (e) {
-      if (i % 10 === 1) console.log('réseau :', e.message, '· nouvelle tentative')
+      if (i % 10 === 1) console.log('réseau :', sansJeton(e.message), '· nouvelle tentative')
       await pause(15000)
     }
   }
 }
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// Le jeton ne doit JAMAIS apparaître dans une sortie : ni sur la ligne de
+// commande de curl (visible dans la liste des processus ET reprise en clair
+// dans le message d'erreur de Node), ni dans un message d'erreur. Il passe
+// par la configuration lecture seule de curl (entrée standard) et toute
+// sortie est filtrée.
+const sansJeton = (s) => String(s).split(tok).join('***').replace(/gh[opusr]_[A-Za-z0-9]{10,}/g, '***')
+const telecharger = (url, dest) => {
+  for (let i = 1; i <= 8; i++) {
+    const r = spawnSync('curl', ['-sSL', '--retry', '3', '--retry-all-errors', '--retry-delay', '5', '--connect-timeout', '20', '--max-time', '240', '-K', '-', '-o', dest, url],
+      { input: 'user-agent = "fx"\nheader = "authorization: Bearer ' + tok + '"\n', encoding: 'utf8' })
+    if (r.status === 0 && fs.existsSync(dest) && fs.statSync(dest).size > 0) return
+    console.log(`téléchargement : tentative ${i}/8 infructueuse${r.status ? ' (code ' + r.status + ')' : ''}`)
+    fs.rmSync(dest, { force: true })
+  }
+  throw new Error('archive de la CI introuvable après 8 tentatives (réseau)')
+}
 
 ;(async () => {
   const debut = Date.now()
@@ -63,7 +80,7 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
   if (!a) { console.log('pas d artefact'); process.exit(3) }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fx-apk-'))
   const zip = path.join(tmp, 'apk.zip')
-  execFileSync('curl', ['-sL', '--retry', '3', '-H', 'user-agent: fx', '-H', 'authorization: Bearer ' + tok, '-o', zip, a.archive_download_url], { stdio: 'pipe' })
+  telecharger(a.archive_download_url, zip)
   console.log('archive :', fs.statSync(zip).size, 'octets')
   execFileSync('powershell', ['-NoProfile', '-Command', "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory('" + zip + "', '" + path.join(tmp, 'ex') + "')"], { stdio: 'pipe' })
   const apk = path.join(tmp, 'ex', 'FactSpeed-Mobile.apk')
@@ -73,4 +90,4 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
   fs.rmSync(tmp, { recursive: true, force: true })
   console.log('APK LIVRÉ :', SORTIE, '·', fs.statSync(SORTIE).size, 'octets')
   process.exit(0)
-})().catch((e) => { console.log('erreur', e.message); process.exit(5) })
+})().catch((e) => { console.log('erreur', sansJeton(e && e.message)); process.exit(5) })
