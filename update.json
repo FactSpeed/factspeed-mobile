@@ -1,18 +1,11 @@
 {
-  "version": "2.3.0",
-  "versionCode": 20300,
-  "apkUrl": "https://github.com/FactSpeed/factspeed-mobile/releases/download/v2.3.0/FactSpeed-Mobile-2.3.0.apk",
-  "sha256": "9b7b14d239039b57790a7a93db05cfaabc4cc634468c942c96eb34cedcab5bc5",
+  "version": "2.3.1",
+  "versionCode": 20301,
+  "apkUrl": "https://github.com/FactSpeed/factspeed-mobile/releases/download/v2.3.1/FactSpeed-Mobile-2.3.1.apk",
+  "sha256": "8e6d183e07d3014c0e518c106542f49d39e203712211c763a6cbb18c8772e3a7",
   "size": 1239565,
-  "publishedAt": "2026-12-01T00:15:01.133Z",
+  "publishedAt": "2026-12-01T00:23:21.787Z",
   "notes": [
-    "Application 3 fois plus légère : l'installation passe de 3,7 Mo à environ 1,2 Mo, à contenu identique.",
-    "La mise à jour intégrée fonctionne désormais : un défaut de détection la désactivait sur tous les téléphones.",
-    "Découvrez l'application sans clé : bouton « Découvrir l'application — démonstration » sur l'écran d'accueil (chiffres fictifs, clairement étiquetés).",
-    "La touche Retour d'Android revient au tableau de bord au lieu de fermer l'application.",
-    "Changement d'onglet plus rapide : les données ne sont plus redemandées au serveur à chaque onglet.",
-    "Icônes nettes et identiques sur tous les téléphones, dessinées comme celles du logiciel de bureau.",
-    "Le lien « Politique de confidentialité » est de nouveau lisible sur l'écran d'accueil et dans Profil.",
-    "Boutons plus faciles à toucher (discussion, filtres, actualiser)."
+    "Version de vérification : aucune fonction nouvelle. Elle sert à prouver, sur un appareil Android, que la mise à jour intégrée fonctionne de bout en bout (2.3.0 → 2.3.1)."
   ]
 }
