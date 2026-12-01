@@ -9,7 +9,7 @@ synchronisée depuis le logiciel de bureau FactSpeed : **tableau de bord**
 de l'entreprise**. Accès par la **clé de licence** — la même que dans le
 logiciel de bureau (🔑 Licence).
 
-## État réel au 1/12/2026 (v2.3.0) — à lire avant de distribuer
+## État réel au 1/12/2026 (v2.3.2) — à lire avant de distribuer
 
 - **L'app ne peut pas encore activer une clé réelle.** Mesuré sur
   factspeed.com : `POST /api/public/license/verify` répond `400 invalid_request`
@@ -54,8 +54,9 @@ adb install -r android/app/build/outputs/apk/sideload/debug/app-sideload-debug.a
 adb shell am start -n com.factspeed.mobile.debug/com.factspeed.mobile.MainActivity
 ```
 
-Le build de débogage porte l'identifiant `com.factspeed.mobile.debug` : il
-s'installe **à côté** de la version officielle, et ne doit jamais être livré.
+Le build de débogage porte l'identifiant `com.factspeed.mobile.debug` et le nom
+« FactSpeed Dev » sur l'écran d'accueil : il s'installe **à côté** de la version
+officielle, et ne doit jamais être livré.
 
 ## Mise à jour de l'application (à partir de la v2.3.0)
 
@@ -93,9 +94,11 @@ l'APK, empreinte, taille, notes du changelog). Les installations le lisent.
   désormais le manifeste installé). Un téléphone équipé de la v2.1.1 ou de la
   v2.2.0 doit installer la v2.3.0 une fois à la main.
 - ⚠️ **La partie native (téléchargement, installateur, écran d'autorisation)**
-  n'a été exécutée que sur l'émulateur Android 16 du PC de l'auteur — jamais sur
-  un vrai téléphone. Le parcours côté interface est vérifié sur un vrai
-  navigateur (voir ci-dessous).
+  a été exécutée sur l'émulateur Android 16 du PC de l'auteur — **parcours
+  complet prouvé le 1/12/2026** (v2.3.0 → v2.3.1 : bandeau, téléchargement,
+  empreinte contrôlée, autorisation, installateur, « App installed ») — mais
+  jamais sur un vrai téléphone. Le parcours côté interface est aussi vérifié sur
+  un vrai navigateur (voir ci-dessous).
 
 ## Obtenir l'APK
 

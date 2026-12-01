@@ -54,7 +54,8 @@ avec des captures inspectées, sur la **version minifiée** (v2.3.0) :
       jour » (le plugin de mise à jour est ACTIF — c'est l'émulateur qui a
       révélé qu'il ne l'était jamais avec la v2.2.0).
 - [x] Aucune erreur d'exécution dans le journal Android.
-- [ ] **Mise à jour intégrée de bout en bout** : voir § 2bis.
+- [x] **Mise à jour intégrée de bout en bout** : voir § 2bis (parcours principal
+      prouvé sur l'émulateur le 1/12/2026, captures inspectées).
 
 ⚠️ Un émulateur n'est pas un téléphone : tout ce qui suit reste à refaire sur un
 vrai appareil avant diffusion.
@@ -64,17 +65,27 @@ vrai appareil avant diffusion.
 La v2.2.0 croyait ne pas pouvoir se mettre à jour (défaut de détection) : le
 parcours ne peut être prouvé qu'entre deux versions **à partir de la v2.3.0**.
 
-- [ ] Sur une installation v2.3.0 officielle, publier une version plus récente :
-      « Rechercher une mise à jour » fait apparaître le bandeau.
-- [ ] « Télécharger » : la progression avance, puis Android demande
-      « Installer » ; après installation l'app rouvre sur la nouvelle version
-      **avec la clé conservée** (données conservées = même clé de signature).
-- [ ] Android 8+ : le premier essai propose « Ouvrir le réglage », l'écran
-      « Installer des applications inconnues » s'ouvre sur FactSpeed ; après
-      autorisation et retour, l'installateur démarre tout seul.
+- [x] Sur une installation v2.3.0 officielle, publier une version plus récente :
+      « Rechercher une mise à jour » fait apparaître le bandeau (« Version 2.3.1
+      disponible — 1,2 Mo »). Avant publication, le même bouton disait « Vous avez
+      la dernière version ».
+- [x] « Télécharger » : le fichier arrive depuis la release GitHub, son empreinte
+      SHA-256 est contrôlée (un fichier différent est refusé), Android demande
+      « Do you want to update this app? », puis « App installed » ; l'app rouvre
+      sur la nouvelle version. ⚠️ La jonction avec github.com a pris ~30 s depuis
+      le réseau de l'auteur : le bandeau dit désormais « Connexion au serveur de
+      mise à jour… » pendant ce temps (v2.3.2).
+- [x] Données conservées : `firstInstallTime` inchangé après la mise à jour (même
+      application mise à jour sur place). ⚠️ La **clé de licence** conservée n'a
+      pas pu être montrée (mode démonstration, aucune clé enregistrée) : à
+      confirmer avec une vraie clé quand le site acceptera la vérification.
+- [x] Android 16 : le premier essai propose « Ouvrir le réglage » ; l'écran
+      « Install unknown apps » s'ouvre sur FactSpeed ; après « Allow from this
+      source » et Retour, l'installateur démarre tout seul.
 - [ ] « Annuler » pendant le téléchargement, « Plus tard », l'installateur
-      annulé : le bandeau redevient utilisable (aucun état sans bouton).
-- [ ] Hors connexion : « Vérification impossible » — jamais « à jour ».
+      annulé : le bandeau redevient utilisable (vérifié sur navigateur seulement).
+- [ ] Hors connexion : « Vérification impossible » — jamais « à jour » (vérifié
+      sur navigateur seulement).
 - [ ] Le paquet **play** construit par `./gradlew bundlePlayRelease` ne
     porte pas `REQUEST_INSTALL_PACKAGES`, et Profil y indique que les mises
     à jour viennent de la boutique.

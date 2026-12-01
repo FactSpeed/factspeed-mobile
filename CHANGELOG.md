@@ -6,6 +6,11 @@ installations lisent pour se proposer la nouvelle version. Les puces « - » de
 la section d'une version sont affichées dans l'application (« Voir les
 nouveautés »).
 
+## [2.3.2] — 2026-12-01
+
+- Pendant la connexion au serveur de mise à jour, le bandeau indique « Connexion au serveur de mise à jour… » au lieu de rester sur « 0 % » (la liaison peut prendre une trentaine de secondes sur certaines connexions).
+- La mise à jour intégrée a été vérifiée de bout en bout sur un émulateur Android 16 (2.3.0 → 2.3.1).
+
 ## [2.3.1] — 2026-12-01
 
 - Version de vérification : aucune fonction nouvelle. Elle sert à prouver, sur un appareil Android, que la mise à jour intégrée fonctionne de bout en bout (2.3.0 → 2.3.1).

@@ -15,7 +15,10 @@ type Etat = 'proposition' | 'telechargement' | 'pret' | 'erreur'
 
 export default function BandeauMaj({ manifest, onPlusTard }: { manifest: ManifestMaj; onPlusTard: () => void }) {
   const [etat, setEtat] = useState<Etat>('proposition')
-  const [progression, setProgression] = useState({ texte: '0 %', pourcent: 0, inconnue: false })
+  // Avant le premier octet reçu, on affiche « Connexion » : mesuré sur émulateur
+  // le 1/12/2026, la jonction avec github.com a pris une trentaine de secondes
+  // depuis ce réseau — « 0 % » pendant tout ce temps laissait croire à un blocage.
+  const [progression, setProgression] = useState({ texte: '', pourcent: null as number | null, demarre: false })
   const [erreur, setErreur] = useState('')
   const [details, setDetails] = useState(false)
   // Fichier téléchargé mais Android attend l'autorisation « sources inconnues ».
@@ -43,11 +46,12 @@ export default function BandeauMaj({ manifest, onPlusTard }: { manifest: Manifes
   const lancer = async () => {
     setEtat('telechargement')
     setErreur('')
-    setProgression({ texte: '0 %', pourcent: 0, inconnue: false })
+    setProgression({ texte: '', pourcent: null, demarre: false })
     try {
       await telechargerMiseAJour(manifest, (p) => {
-        const pourcent = p.total > 0 ? Math.min(100, Math.floor((p.recu / p.total) * 100)) : 0
-        setProgression({ texte: texteProgression(p.recu, p.total), pourcent, inconnue: !(p.total > 0) })
+        if (p.recu <= 0) return // rien encore reçu : on reste sur « Connexion »
+        const pourcent = p.total > 0 ? Math.min(100, Math.floor((p.recu / p.total) * 100)) : null
+        setProgression({ texte: texteProgression(p.recu, p.total), pourcent, demarre: true })
       })
       setEtat('pret')
       await installer()
@@ -104,7 +108,9 @@ export default function BandeauMaj({ manifest, onPlusTard }: { manifest: Manifes
           </>
         )}
         {etat === 'telechargement' && (
-          <><b><Icone id="download" size={16} inline /> Téléchargement de la version {manifest.version}…</b> <span className="muted">{progression.texte}</span></>
+          progression.demarre
+            ? <><b><Icone id="download" size={16} inline /> Téléchargement de la version {manifest.version}…</b> <span className="muted">{progression.texte}</span></>
+            : <><b><Icone id="download" size={16} inline /> Connexion au serveur de mise à jour…</b> <span className="muted">Cela peut prendre quelques secondes selon la connexion.</span></>
         )}
         {etat === 'pret' && (
           <>
@@ -126,10 +132,10 @@ export default function BandeauMaj({ manifest, onPlusTard }: { manifest: Manifes
         </ul>
       )}
 
-      {etat === 'telechargement' && (
+      {etat === 'telechargement' && progression.demarre && (
         <div className="maj-barre" aria-hidden="true">
-          {!progression.inconnue && <div style={{ width: progression.pourcent + '%' }} />}
-          {progression.inconnue && <div className="maj-barre-inconnue" />}
+          {progression.pourcent !== null && <div style={{ width: progression.pourcent + '%' }} />}
+          {progression.pourcent === null && <div className="maj-barre-inconnue" />}
         </div>
       )}
 

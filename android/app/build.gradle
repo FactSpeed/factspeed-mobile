@@ -7,10 +7,10 @@ android {
         applicationId "com.factspeed.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Version de l'application Android = version du package.json (2.3.1 →
-        // 20301). Les deux doivent avancer ensemble (garde : tests/gardes.test.ts).
-        versionCode 20301
-        versionName "2.3.1"
+        // Version de l'application Android = version du package.json (2.3.2 →
+        // 20302). Les deux doivent avancer ensemble (garde : tests/gardes.test.ts).
+        versionCode 20302
+        versionName "2.3.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // L'application est en français : on ne garde que les textes français de
         // les bibliothèques AndroidX (elles en embarquent ~85 langues). Pour
@@ -67,8 +67,10 @@ android {
         debug {
             // Build local de développement : installable À CÔTÉ de la version
             // officielle (identifiant et signature différents), jamais livré.
+            // Son nom sur l'écran d'accueil rappelle qu'il n'est pas l'officielle.
             applicationIdSuffix ".debug"
             versionNameSuffix "-debug"
+            resValue "string", "app_name", "FactSpeed Dev"
         }
     }
 }
