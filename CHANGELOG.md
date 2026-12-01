@@ -6,6 +6,10 @@ installations lisent pour se proposer la nouvelle version. Les puces « - » de
 la section d'une version sont affichées dans l'application (« Voir les
 nouveautés »).
 
+## [2.3.1] — 2026-12-01
+
+- Version de vérification : aucune fonction nouvelle. Elle sert à prouver, sur un appareil Android, que la mise à jour intégrée fonctionne de bout en bout (2.3.0 → 2.3.1).
+
 ## [2.3.0] — 2026-12-01
 
 - Application 3 fois plus légère : l'installation passe de 3,7 Mo à environ 1,2 Mo, à contenu identique.

@@ -7,10 +7,10 @@ android {
         applicationId "com.factspeed.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Version de l'application Android = version du package.json (2.3.0 →
-        // 20300). Les deux doivent avancer ensemble (garde : tests/gardes.test.ts).
-        versionCode 20300
-        versionName "2.3.0"
+        // Version de l'application Android = version du package.json (2.3.1 →
+        // 20301). Les deux doivent avancer ensemble (garde : tests/gardes.test.ts).
+        versionCode 20301
+        versionName "2.3.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // L'application est en français : on ne garde que les textes français de
         // les bibliothèques AndroidX (elles en embarquent ~85 langues). Pour
