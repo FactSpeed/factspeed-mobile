@@ -1,6 +1,6 @@
 {
   "name": "factspeed-mobile",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "description": "FactSpeed Mobile — compagnon mobile officiel : le profil de l'entreprise synchronisé depuis le logiciel de bureau — © FactSpeed — By Infinity Pubkom",
   "type": "module",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8.0.0",
     "@capacitor/core": "^8.0.0",
     "@fontsource-variable/outfit": "^5.3.0",

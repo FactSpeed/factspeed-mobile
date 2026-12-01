@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BandeauSync, useDashboard } from '../lib/useDashboard'
 import { numeroWhatsApp, telAffiche } from '../lib/phone'
 import { lienWhatsApp, ouvrirLien } from '../lib/ouvrir'
+import { ChampRecherche, Icone } from '../components/Icone'
 
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
@@ -32,7 +33,7 @@ export default function ClientsScreen() {
       <BandeauSync demo={demo} horsLigne={horsLigne} majAt={data?.updated_at} />
       {err && <div className="err-box">{err}</div>}
       <div className="pad">
-        <input className="search" placeholder="🔍 Rechercher un client…" value={filtre} onChange={(e) => setFiltre(e.target.value)} />
+        <ChampRecherche valeur={filtre} onChange={setFiltre} indice="Rechercher un client…" />
         <div className="chips">
           <button className={'chip' + (!impayesSeuls ? ' on' : '')} onClick={() => setImpayesSeuls(false)}>Tous · {clients.length}</button>
           <button className={'chip' + (impayesSeuls ? ' on' : '')} onClick={() => setImpayesSeuls(true)}>Reste à payer · {nbImpayes}</button>
@@ -53,9 +54,10 @@ export default function ClientsScreen() {
                 <button
                   className="btn sm wa"
                   disabled={!num}
+                  aria-label={num ? 'Écrire sur WhatsApp' : 'Aucun numéro dans la fiche client'}
                   title={num ? 'Écrire sur WhatsApp' : 'Aucun numéro dans la fiche client'}
                   onClick={() => { void ecrire(c) }}
-                >💬</button>
+                ><Icone id="discussion" size={20} /></button>
               </div>
             )
           })}

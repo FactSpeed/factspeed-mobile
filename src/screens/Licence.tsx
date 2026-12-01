@@ -1,12 +1,17 @@
 import { useState } from 'react'
 import { verifierCle, formatterCle, cleMemorisee, type LicenceInfo } from '../lib/api'
 import { ouvrirLien } from '../lib/ouvrir'
-import logo from '../assets/factspeed-logo.png'
+import { Icone } from '../components/Icone'
+import logo from '../assets/factspeed-logo.webp'
 
 // Clé complète : FS- + 4 groupes de 4 (le bouton ne s'active qu'à ce moment-là).
 const CLE_COMPLETE = /^FS-(?:[A-Z0-9]{4}-){3}[A-Z0-9]{4}$/
 
-export default function LicenceScreen({ onActive, messageInitial = '' }: { onActive: (info: LicenceInfo) => void; messageInitial?: string }) {
+export default function LicenceScreen({ onActive, onDemonstration, messageInitial = '' }: {
+  onActive: (info: LicenceInfo) => void
+  onDemonstration: () => void
+  messageInitial?: string
+}) {
   const [cle, setCle] = useState(() => formatterCle(cleMemorisee()))
   const [busy, setBusy] = useState(false)
   // Première activation qui a échoué au démarrage : l'explication est déjà là.
@@ -68,12 +73,21 @@ export default function LicenceScreen({ onActive, messageInitial = '' }: { onAct
         La clé se trouve dans votre logiciel de bureau : <b>🔑 Licence</b>. Pour que vos données
         arrivent ici, le logiciel doit être ouvert au moins une fois avec Internet.
       </p>
-      <button className="btn sm" style={{ color: 'var(--primary)', fontWeight: 600, marginBottom: 10 }} onClick={() => { void ouvrirLien('https://factspeed.com/confidentialite') }}>
-        🔒 Politique de confidentialité — factspeed.com/confidentialite
+
+      <button className="btn secondaire" onClick={onDemonstration} disabled={busy}>
+        Découvrir l'application — démonstration
+      </button>
+      <p className="muted" style={{ fontSize: 11.5, textAlign: 'center', marginTop: 8 }}>
+        Parcourt l'application avec des chiffres fictifs, clairement étiquetés. Aucune clé n'est demandée.
+      </p>
+
+      <button className="lien" onClick={() => { void ouvrirLien('https://factspeed.com/confidentialite') }}>
+        <Icone id="lock" size={18} />
+        Politique de confidentialité
       </button>
       <p style={{ fontSize: 11, color: 'var(--muted)' }}>
-        Pas encore de licence ? <b>Essai gratuit 10 jours</b> dans le logiciel de bureau, puis les
-        formules Pro, Duo et Business sur <b>factspeed.com</b> (tarifs officiels sur le site) ·
+        Pas encore de licence ? <b>Essai gratuit 10 jours</b> dans le logiciel de bureau, puis
+        les formules Pro, Duo et Business sur <b>factspeed.com</b> (tarifs officiels sur le site) ·
         WhatsApp +213 770 60 09 57
       </p>
     </div>

@@ -1,13 +1,17 @@
 // 🎨 Icônes Android FactSpeed — générées depuis le logo officiel du bureau
 // (build/icons/icon-512.png du dépôt FactSpeed) pour toutes les densités :
-//   • ic_launcher_foreground.png : le signe bleu seul, centré dans le canevas
+//   • ic_launcher_foreground.webp : le signe bleu seul, centré dans le canevas
 //     108 dp des icônes ADAPTATIVES (Android 8+ → presque tous les appareils) ;
-//   • ic_launcher.png / ic_launcher_round.png : icônes legacy (Android 7) ;
-//   • drawable*/splash_logo.png : logo de l'écran de démarrage système ;
+//   • ic_launcher.webp / ic_launcher_round.webp : icônes legacy (Android 7) ;
+//   • drawable*/splash_logo.webp : logo de l'écran de démarrage système ;
 //   • values/ic_launcher_background.xml : couleur de fond de l'icône.
 // Les modèles Capacitor (indigo) sont remplacés. À rejouer seulement si le
 // logo change. Nécessite sharp (présent dans le dépôt du bureau, pas ici) :
 //   NODE_PATH=<dépôt bureau>/node_modules node tools/icones-android.cjs <dépôt bureau>/build/icons/icon-512.png
+//
+// Format : WebP SANS PERTE (pixel identique au PNG) — Android le lit depuis
+// l'API 18 et l'application exige l'API 24. Mesuré le 1/12/2026 : 464 Ko de PNG
+// → 273 Ko. Les références XML sont par nom de ressource : rien d'autre à changer.
 const sharp = require('sharp')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -18,6 +22,7 @@ const RES = path.resolve(__dirname, '..', 'android', 'app', 'src', 'main', 'res'
 const DENSITES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }
 
 const arrondi = (n) => Math.round(n)
+const WEBP = { lossless: true, effort: 6 }
 
 ;(async () => {
   const { data, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -63,7 +68,7 @@ const arrondi = (n) => Math.round(n)
     await sharp(marqueSeule).resize({ ...redim, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
       .extend({ top: (canevas - redim.height) >> 1, bottom: canevas - redim.height - ((canevas - redim.height) >> 1),
         left: (canevas - redim.width) >> 1, right: canevas - redim.width - ((canevas - redim.width) >> 1), background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .png().toFile(path.join(dir, 'ic_launcher_foreground.png'))
+      .webp(WEBP).toFile(path.join(dir, 'ic_launcher_foreground.webp'))
     // Logo de l'écran de démarrage système (Android 12+) : le système l'installe
     // dans un carré 240 dp puis le rogne en cercle de 160 dp → le signe est
     // réduit à 45 % du canevas pour tenir ENTIER dans le cercle.
@@ -78,12 +83,12 @@ const arrondi = (n) => Math.round(n)
     await sharp(marqueSeule).resize({ ...redimS, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
       .extend({ top: (canevasSplash - redimS.height) >> 1, bottom: canevasSplash - redimS.height - ((canevasSplash - redimS.height) >> 1),
         left: (canevasSplash - redimS.width) >> 1, right: canevasSplash - redimS.width - ((canevasSplash - redimS.width) >> 1), background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .png().toFile(path.join(dirD, 'splash_logo.png'))
+      .webp(WEBP).toFile(path.join(dirD, 'splash_logo.webp'))
     // Legacy (Android 7) : le logo officiel aux tailles standards
     const legacy = arrondi(48 * k)
-    await sharp(SRC).resize(legacy, legacy).png().toFile(path.join(dir, 'ic_launcher.png'))
-    await sharp(SRC).resize(legacy, legacy).composite([{ input: masqueRond(legacy), blend: 'dest-in' }]).png()
-      .toFile(path.join(dir, 'ic_launcher_round.png'))
+    await sharp(SRC).resize(legacy, legacy).webp(WEBP).toFile(path.join(dir, 'ic_launcher.webp'))
+    await sharp(SRC).resize(legacy, legacy).composite([{ input: masqueRond(legacy), blend: 'dest-in' }]).webp(WEBP)
+      .toFile(path.join(dir, 'ic_launcher_round.webp'))
   }
 
   fs.writeFileSync(path.join(RES, 'values', 'ic_launcher_background.xml'),

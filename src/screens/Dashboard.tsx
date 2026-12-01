@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { BandeauSync, horaire, useDashboard } from '../lib/useDashboard'
+import { BandeauSync, horaire, useDashboard, type DemoRaison } from '../lib/useDashboard'
+import { Icone } from '../components/Icone'
 import type { Dashboard } from '../lib/api'
 
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 const jourCourt = (iso: string) => (iso || '').slice(8, 10) + '/' + (iso || '').slice(5, 7)
 
 export default function DashboardScreen() {
-  const { data, demo, horsLigne, err, rafraichir } = useDashboard()
+  const { data, demo, horsLigne, err, enCours, rafraichir } = useDashboard()
 
   const points = data?.ca_7j ?? []
   const maxCa = Math.max(1, ...points.map((p) => p.ca))
@@ -16,17 +17,20 @@ export default function DashboardScreen() {
       <BandeauSync demo={demo} horsLigne={horsLigne} majAt={data?.updated_at} />
       {err && <div className="err-box">{err}</div>}
       <div className="pad">
-        {data && <Resume data={data} points={points} maxCa={maxCa} />}
+        {data && <Resume data={data} points={points} maxCa={maxCa} demo={demo} />}
         {!data && !err && <p className="muted">Chargement…</p>}
-        <button className="btn sm" style={{ display: 'block', margin: '10px auto 0', color: 'var(--primary)', fontWeight: 600 }} onClick={rafraichir}>
-          ↻ Actualiser
-        </button>
+        {demo !== 'visiteur' && (
+          <button className="btn sm" style={{ display: 'flex', margin: '10px auto 0', color: 'var(--primary)', fontWeight: 600 }} onClick={rafraichir} disabled={enCours}>
+            <Icone id="refresh" size={16} />
+            {enCours ? 'Actualisation…' : 'Actualiser'}
+          </button>
+        )}
       </div>
     </div>
   )
 }
 
-function Resume({ data, points, maxCa }: { data: Dashboard; points: Dashboard['ca_7j']; maxCa: number }) {
+function Resume({ data, points, maxCa, demo }: { data: Dashboard; points: Dashboard['ca_7j']; maxCa: number; demo: DemoRaison | null }) {
   return (
     <>
       <div className="grid2" style={{ marginBottom: 12 }}>
@@ -68,7 +72,11 @@ function Resume({ data, points, maxCa }: { data: Dashboard; points: Dashboard['c
       </div>
 
       <p className="pied">
-        {data.updated_at ? `Synchronisé depuis votre ordinateur le ${horaire(data.updated_at)}` : 'En attente de la synchronisation de votre ordinateur'}
+        {demo
+          ? 'Chiffres de démonstration — aucune donnée réelle.'
+          : data.updated_at
+            ? `Synchronisé depuis votre ordinateur le ${horaire(data.updated_at)}`
+            : 'En attente de la synchronisation de votre ordinateur'}
       </p>
     </>
   )

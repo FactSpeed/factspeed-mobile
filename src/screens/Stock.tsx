@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BandeauSync, useDashboard } from '../lib/useDashboard'
+import { ChampRecherche } from '../components/Icone'
 
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
@@ -21,7 +22,7 @@ export default function StockScreen() {
       <BandeauSync demo={demo} horsLigne={horsLigne} majAt={data?.updated_at} />
       {err && <div className="err-box">{err}</div>}
       <div className="pad">
-        <input className="search" placeholder="🔍 Rechercher un article…" value={filtre} onChange={(e) => setFiltre(e.target.value)} />
+        <ChampRecherche valeur={filtre} onChange={setFiltre} indice="Rechercher un article…" />
         <div className="chips">
           <button className={'chip' + (!basSeul ? ' on' : '')} onClick={() => setBasSeul(false)}>Tout · {produits.length}</button>
           <button className={'chip' + (basSeul ? ' on' : '')} onClick={() => setBasSeul(true)}>Sous le seuil · {nbBas}</button>

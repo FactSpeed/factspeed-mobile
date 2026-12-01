@@ -22,6 +22,10 @@ const problemes = []
 const note = (ok, texte) => { if (!ok) problemes.push(texte); return ok }
 
 const buf = fs.readFileSync(apk)
+// Poids maximal de l'APK publié. v2.2.0 (sans R8) pesait 3 738 940 octets ;
+// v2.3.0 (code minifié, ressources triées, icônes et logo en WebP) pèse environ
+// 1,1 Mo. Un dépassement = une optimisation désactivée par erreur.
+const PLAFOND_OCTETS = 1600000
 const uz = (o) => buf.readUInt32LE(o), us = (o) => buf.readUInt16LE(o)
 let eocd = -1
 for (let i = buf.length - 22; i >= 0; i--) if (uz(i) === 0x06054b50) { eocd = i; break }
@@ -100,6 +104,7 @@ const [M, m, p] = String(pkg.version).split('.').map(Number)
 const versionCode = M * 10000 + m * 100 + p
 
 note(!app?.attrs.debuggable, 'l APK est DÉBOGABLE (android:debuggable) — jamais livrer une version de débogage')
+note(buf.length <= PLAFOND_OCTETS, `l APK pèse ${buf.length} octets (plafond ${PLAFOND_OCTETS}) : minification, ressources ou images WebP désactivées ?`)
 note(sdk?.attrs.targetSdkVersion === targetConfig, `targetSdk ${sdk?.attrs.targetSdkVersion} ≠ ${targetConfig} (android/variables.gradle)`)
 note(manifest?.attrs.versionName === pkg.version, `versionName ${manifest?.attrs.versionName} ≠ ${pkg.version} (package.json)`)
 note(manifest?.attrs.versionCode === versionCode, `versionCode ${manifest?.attrs.versionCode} ≠ ${versionCode}`)

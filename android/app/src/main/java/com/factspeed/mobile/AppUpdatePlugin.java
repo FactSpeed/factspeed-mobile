@@ -89,14 +89,36 @@ public class AppUpdatePlugin extends Plugin {
         return s.toString();
     }
 
+    private static final String PERMISSION_INSTALL = "android.permission.REQUEST_INSTALL_PACKAGES";
+
+    /** Vrai si le MANIFESTE de cette installation déclare REQUEST_INSTALL_PACKAGES
+     *  (variante « sideload »). On lit le manifeste installé lui-même : ne PAS
+     *  utiliser PackageManager.checkPermission, qui répond « non accordé » pour
+     *  cette permission (elle dépend d'un réglage utilisateur sous Android 8+) —
+     *  mesuré sur émulateur Android 16 le 1/12/2026 : la mise à jour intégrée ne
+     *  s'activait jamais. */
+    private boolean permissionDeclaree() {
+        try {
+            PackageInfo info = getContext().getPackageManager()
+                .getPackageInfo(getContext().getPackageName(), android.content.pm.PackageManager.GET_PERMISSIONS);
+            if (info.requestedPermissions != null) {
+                for (String p : info.requestedPermissions) {
+                    if (PERMISSION_INSTALL.equals(p)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // manifeste illisible : on considère la permission absente
+        }
+        return false;
+    }
+
     /** Vrai si cette installation peut installer des mises à jour (variante
      *  « sideload » ET, sous Android 8+, autorisation « sources inconnues »
      *  accordée à l'application par l'utilisateur). */
     private boolean peutInstaller() {
-        boolean permissionDeclaree = getContext().getPackageManager()
-            .checkPermission("android.permission.REQUEST_INSTALL_PACKAGES", getContext().getPackageName())
-            == android.content.pm.PackageManager.PERMISSION_GRANTED;
-        if (!permissionDeclaree) {
+        if (!permissionDeclaree()) {
             return false; // variante « play » : jamais de mise à jour hors Store
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -126,11 +148,8 @@ public class AppUpdatePlugin extends Plugin {
     /** La mise à jour intégrée existe-t-elle dans cette installation ? */
     @PluginMethod
     public void estActive(PluginCall call) {
-        boolean declaree = getContext().getPackageManager()
-            .checkPermission("android.permission.REQUEST_INSTALL_PACKAGES", getContext().getPackageName())
-            == android.content.pm.PackageManager.PERMISSION_GRANTED;
         JSObject r = new JSObject();
-        r.put("active", declaree);
+        r.put("active", permissionDeclaree());
         call.resolve(r);
     }
 

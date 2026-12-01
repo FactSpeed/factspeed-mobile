@@ -9,7 +9,7 @@ synchronisée depuis le logiciel de bureau FactSpeed : **tableau de bord**
 de l'entreprise**. Accès par la **clé de licence** — la même que dans le
 logiciel de bureau (🔑 Licence).
 
-## État réel au 30/11/2026 — à lire avant de distribuer
+## État réel au 1/12/2026 (v2.3.0) — à lire avant de distribuer
 
 - **L'app ne peut pas encore activer une clé réelle.** Mesuré sur
   factspeed.com : `POST /api/public/license/verify` répond `400 invalid_request`
@@ -19,10 +19,45 @@ logiciel de bureau (🔑 Licence).
 - **Aucune donnée n'arrive encore** : `GET /api/public/mobile/dashboard` et
   `POST /api/public/mobile/digest` répondent 404. L'app montre alors sa
   démonstration, clairement étiquetée.
-- **Jamais testée sur un vrai téléphone.** La liste des vérifications à faire
-  avant diffusion est dans `docs/PLAN-PLAY-STORE.md` (§ 2).
+- **Jamais testée sur un vrai téléphone.** Elle est en revanche vérifiée sur
+  l'**émulateur Android 16** du PC de l'auteur (v2.3.0 : tous les écrans, la
+  touche Retour, le plugin de mise à jour actif). La liste des vérifications
+  restant à faire sur un téléphone est dans `docs/PLAN-PLAY-STORE.md` (§ 2).
 
-## Mise à jour de l'application (à partir de la v2.2.0)
+## Poids et rapidité (v2.3.0)
+
+Mesuré sur les fichiers : **3 738 940 → 1 239 000 octets environ (−67 %)**, à
+contenu identique.
+
+| Poste | v2.2.0 | v2.3.0 | Moyen |
+|---|---|---|---|
+| Code Java (`classes.dex`) | 2 485 Ko | 473 Ko | R8 retire ce que l'app n'utilise pas (Capacitor embarque tout Cordova et AndroidX) |
+| Icônes de l'application | 464 Ko | 273 Ko | WebP **sans perte** (pixel identique), Android le lit depuis l'API 18 |
+| Textes des bibliothèques | 285 Ko | 114 Ko | seuls les textes français sont embarqués (`resConfigs "fr"`) |
+| Logo dans l'application | 143 Ko | 10 Ko | WebP qualité 92, même résolution 512×512 |
+
+- La CI **refuse** un APK au-delà d'un plafond (`tools/apk-verifie.cjs`) : une
+  optimisation désactivée par erreur casse le build.
+- Les onglets partagent **un seul état de données** : plus de requête au serveur
+  à chaque changement d'onglet (au plus une par minute, sauf « Actualiser »).
+- ⚠️ La minification (R8) doit être revérifiée **sur l'appareil** à chaque
+  fois qu'on touche à `build.gradle` ou aux règles ProGuard : c'est à l'émulateur
+  qu'un défaut de détection a été trouvé (voir plus bas).
+
+## Tester sur le PC (émulateur)
+
+Le PC de l'auteur a le SDK et l'émulateur (voir `docs/PLAN-PLAY-STORE.md` § 2) :
+
+```
+gradlew.bat assembleSideloadDebug                       # dans android/ — APK de DÉBOGAGE
+adb install -r android/app/build/outputs/apk/sideload/debug/app-sideload-debug.apk
+adb shell am start -n com.factspeed.mobile.debug/com.factspeed.mobile.MainActivity
+```
+
+Le build de débogage porte l'identifiant `com.factspeed.mobile.debug` : il
+s'installe **à côté** de la version officielle, et ne doit jamais être livré.
+
+## Mise à jour de l'application (à partir de la v2.3.0)
 
 L'APK installé directement (hors Google Play) se met à jour lui-même :
 
@@ -52,11 +87,15 @@ l'APK, empreinte, taille, notes du changelog). Les installations le lisent.
   `sideload` (`android/app/src/sideload/AndroidManifest.xml`). La variante
   `play` (`./gradlew bundlePlayRelease`) ne la porte pas et le bandeau n'y
   apparaît jamais — gardes dans `tests/gardes.test.ts`.
-- ⚠️ **La v2.2.0 est la première version qui sait se mettre à jour** : un
-  téléphone équipé de la v2.1.1 doit installer la v2.2.0 une fois à la main.
-- ⚠️ **La partie native (téléchargement, installateur, écran d'autorisation)
-  n'a jamais été exécutée** : la CI la compile seulement. Le parcours côté
-  interface, lui, est vérifié sur un vrai navigateur (voir ci-dessous).
+- ⚠️ **Seule la v2.3.0 sait se mettre à jour.** La v2.2.0 croyait à tort ne pas
+  pouvoir le faire (défaut de détection : `PackageManager.checkPermission`
+  répond « non accordé » pour `REQUEST_INSTALL_PACKAGES`, le plugin lit
+  désormais le manifeste installé). Un téléphone équipé de la v2.1.1 ou de la
+  v2.2.0 doit installer la v2.3.0 une fois à la main.
+- ⚠️ **La partie native (téléchargement, installateur, écran d'autorisation)**
+  n'a été exécutée que sur l'émulateur Android 16 du PC de l'auteur — jamais sur
+  un vrai téléphone. Le parcours côté interface est vérifié sur un vrai
+  navigateur (voir ci-dessous).
 
 ## Obtenir l'APK
 
@@ -69,6 +108,9 @@ sauvegarde désactivée, signature, permission de mise à jour).
 
 Installation : ouvrir l'APK sur le téléphone (autoriser « sources inconnues »),
 saisir sa clé — les tirets s'ajoutent seuls.
+
+- **Découvrir sans clé** : l'écran d'accueil propose une démonstration (chiffres
+  et noms fictifs, bandeau permanent, aucune requête au serveur, rien d'écrit).
 
 ## Données
 
@@ -91,11 +133,14 @@ l'app) ni figurer dans le dépôt — une garde de test le vérifie.
 
 ```
 npm install
-npm test            # gardes (tarifs, démonstration, API 36, signature, version, mise à jour…)
+npm test            # gardes (tarifs, démonstration, API 36, signature, version, mise à jour, poids…)
 npm run dev         # http://localhost:5175
 npm run build       # dist/ (web)
 npx cap sync android
 ```
+
+**Modifier les icônes Android** : `tools/icones-android.cjs` les génère en WebP
+sans perte depuis le logo du bureau — à rejouer seulement si le logo change.
 
 **Banc d'essai de la mise à jour** (`tools/harness-maj/`) : la vraie
 application dans Electron, pilotée par Playwright, avec un faux plugin natif —

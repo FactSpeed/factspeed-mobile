@@ -1,6 +1,7 @@
 import { BandeauSync, useDashboard } from '../lib/useDashboard'
 import { numeroWhatsApp } from '../lib/phone'
 import { lienWhatsApp, ouvrirLien } from '../lib/ouvrir'
+import { Icone } from '../components/Icone'
 import type { Relance } from '../lib/api'
 
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
@@ -41,15 +42,16 @@ export default function AlertesScreen() {
                 <button
                   className="btn sm wa"
                   disabled={!num}
+                  aria-label={num ? `Relancer sur WhatsApp (${r.phone})` : 'Aucun numéro dans la fiche client — ajoutez-le dans le logiciel'}
                   title={num ? `Relancer sur WhatsApp (${r.phone})` : 'Aucun numéro dans la fiche client — ajoutez-le dans le logiciel'}
                   onClick={() => { void relancer(r) }}
-                >💬</button>
+                ><Icone id="discussion" size={20} /></button>
               </div>
             )
           })}
           {relances.length > 0 && (
             <p className="muted" style={{ fontSize: 11, marginBottom: 0 }}>
-              « 💬 » ouvre WhatsApp avec le message déjà rédigé pour ce client — vous restez seul à décider de l'envoi.
+              Le bouton de discussion ouvre WhatsApp avec le message déjà rédigé pour ce client — vous restez seul à décider de l'envoi.
             </p>
           )}
         </div>

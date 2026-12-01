@@ -68,6 +68,18 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); fo
 }
 .lic .btn { width: 100%; padding: 14px; font-size: 15px; font-weight: 800; color: #fff; background: var(--primary); border: 0; border-radius: 12px; font-family: inherit; }
 .lic .btn:disabled { opacity: .5; }
+.lic .btn.secondaire { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); margin-top: 10px; }
+/* Lien de toute une ligne (politique de confidentialité) : texte bleu sur le
+   fond, toujours lisible. Ne passe PAS par .btn : dans .lic, .btn est un
+   bouton bleu plein — le texte bleu devenait invisible dessus (vu sur
+   émulateur le 1/12/2026). */
+.lien {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 44px; margin: 10px 0 0; padding: 8px 12px;
+  background: none; border: 0; color: var(--primary); font-family: inherit;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
 .lic .err { color: var(--danger); font-size: 13px; font-weight: 600; margin-top: 10px; }
 .lic .ok { text-align: center; margin: 16px auto 4px; }
 .lic .ok .marque-pubkom { font-size: 12px; color: var(--muted); margin-top: 14px; }
@@ -75,13 +87,24 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); fo
 .err-box { background: #fef3f2; border: 1px solid #fecdca; color: var(--danger); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 12px 0; }
 
 /* ── v2.1 : liste complète (6 onglets), recherche, filtres, graphique ── */
+.tabs button .ico { display: block; height: 22px; }
 .tabs button { font-size: 10.5px; }
+/* Champ de recherche : loupe SVG dans le champ (plus d'émoji, dont le dessin
+   change selon les téléphones) */
+.champ-recherche { position: relative; }
+.champ-recherche .icone {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); pointer-events: none; display: block; line-height: 0;
+}
+.champ-recherche .search { padding-left: 40px; }
+.search::-webkit-search-cancel-button { -webkit-appearance: none; }
 .search {
   width: 100%; box-sizing: border-box; padding: 11px 13px; font-size: 14px; font-family: inherit;
   border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; background: #fff; color: var(--ink);
 }
 .chips { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 .chip {
+  display: inline-flex; align-items: center; min-height: 36px;
   border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px;
   padding: 6px 12px; font-size: 12.5px; font-weight: 600; font-family: inherit;
 }
@@ -97,20 +120,21 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); fo
 .v-droite { font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .mono { font-family: 'Consolas', ui-monospace, monospace; font-size: 12px; word-break: break-all; }
 .pied { font-size: 11px; color: var(--muted); text-align: center; margin: 4px 0 0; line-height: 1.5; }
-.wa { color: #067647; border-color: #abefc6; padding: 4px 9px; }
+.wa { color: #067647; border-color: #abefc6; padding: 4px 9px; min-width: 40px; }
 .wa:disabled { color: #98a2b3; border-color: var(--border); }
 /* Bouton (hors écran Licence) : pilule à liseré, fond blanc — même langage
-   que les cartes. « primary » = plein, couleur de la marque. */
+   que les cartes. « primary » = plein, couleur de la marque.
+   Cibles tactiles : 38–40 px de haut (recommandation Android : au moins 40). */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   border: 1px solid var(--border); background: #fff; color: var(--ink);
   border-radius: 10px; padding: 9px 14px; font-family: inherit; font-size: 13.5px; font-weight: 600;
-  line-height: 1.25; cursor: pointer; min-height: 38px; text-align: center;
+  line-height: 1.25; cursor: pointer; min-height: 40px; text-align: center;
 }
 .btn:active { background: #f2f4f7; }
 .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .btn.primary:active { background: var(--primary-dark); border-color: var(--primary-dark); }
-.btn.sm { padding: 6px 12px; font-size: 12.5px; border-radius: 9px; min-height: 32px; }
+.btn.sm { padding: 6px 12px; font-size: 12.5px; border-radius: 9px; min-height: 40px; }
 .btn:disabled { cursor: default; opacity: .5; }
 
 /* ── Bandeau de mise à jour de l'application (sous la barre du haut) ── */

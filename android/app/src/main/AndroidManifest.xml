@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Android 11+ limite la visibilité des autres applications. L'app n'a
+         besoin d'en voir qu'une sorte : les navigateurs, pour ouvrir HORS de
+         l'app les liens https (WhatsApp, politique de confidentialité) via le
+         plugin Capacitor Browser. Vu sur émulateur le 1/12/2026 : sans cela,
+         « Unable to find any Custom Tabs packages ». -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

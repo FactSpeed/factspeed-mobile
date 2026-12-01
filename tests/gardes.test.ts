@@ -5,6 +5,8 @@ import path from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import BandeauMaj from '../src/components/BandeauMaj'
+import LicenceScreen from '../src/screens/Licence'
+import { doitCharger, FRAICHEUR_MS } from '../src/lib/useDashboard'
 
 const lire = (p: string) => fs.readFileSync(path.join(process.cwd(), p), 'utf8')
 const ecrans = fs.readdirSync(path.join(process.cwd(), 'src/screens')).filter((f) => f.endsWith('.tsx'))
@@ -118,7 +120,14 @@ describe('mise à jour intégrée de l application (v2.2.0)', () => {
     expect(g).toMatch(/flavorDimensions\s+"distribution"/)
     expect(g).toMatch(/sideload\s*\{\s*dimension "distribution"\s*\}/)
     expect(g).toMatch(/play\s*\{\s*dimension "distribution"\s*\}/)
-    expect(g).not.toMatch(/applicationIdSuffix/)
+    // Les deux variantes PUBLIÉES gardent le même identifiant : une mise à jour
+    // s'installe par-dessus l'app existante.
+    expect(g.slice(0, g.indexOf('buildTypes {'))).not.toMatch(/applicationIdSuffix/)
+    const types = g.slice(g.indexOf('buildTypes {'))
+    expect(types.slice(types.indexOf('release {'), types.indexOf('debug {'))).not.toMatch(/applicationIdSuffix/)
+    // Seul le build local de débogage porte un autre identifiant (installable
+    // à côté de l'officielle, jamais livré).
+    expect(types.slice(types.indexOf('debug {'))).toMatch(/applicationIdSuffix "\.debug"/)
   })
   it('seul le dossier « update » du cache est partageable — plus tout le stockage du modèle', () => {
     const x = lire('android/app/src/main/res/xml/file_paths.xml')
@@ -239,5 +248,141 @@ describe('mise à jour intégrée de l application (v2.2.0)', () => {
     expect(html).toContain('Plus tard')
     expect(html).toContain('Voir les nouveautés')
     expect(html).not.toMatch(/\\u[0-9a-fA-F]{4}/)
+  })
+})
+
+describe('v2.3.0 — application plus légère, plus rapide, plus facile', () => {
+  it('la version publiée est MINIFIÉE (R8) et ses ressources inutilisées retirées', () => {
+    const g = lire('android/app/build.gradle')
+    const publication = g.slice(g.indexOf('buildTypes {'), g.indexOf('debug {'))
+    expect(publication).toMatch(/minifyEnabled true/)
+    expect(publication).toMatch(/shrinkResources true/)
+    expect(publication).toContain("proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'")
+    // Capacitor charge ses plugins par NOM de classe : ses règles de
+    // conservation sont attachées à sa bibliothèque. Sans elles, R8 les
+    // renommerait et plus aucun plugin ne répondrait.
+    expect(lire('node_modules/@capacitor/android/capacitor/build.gradle')).toContain("consumerProguardFiles 'proguard-rules.pro'")
+    expect(lire('node_modules/@capacitor/android/capacitor/proguard-rules.pro')).toMatch(/-keep public class \* extends com\.getcapacitor\.Plugin \{ \*; \}/)
+  })
+  it('seuls les textes français des bibliothèques sont embarqués', () => {
+    expect(lire('android/app/build.gradle')).toMatch(/resConfigs "fr"/)
+  })
+  it('aucun émoji dans les commandes : icônes SVG identiques sur tous les téléphones', () => {
+    // Les émojis ont un dessin différent selon les appareils (vu sur émulateur
+    // le 1/12/2026) ; le logiciel de bureau les a remplacés par des SVG.
+    const remplaces = /💬|🔍|🔒|⬇|↻|📊|🧾|👥|📦|🔔|⚙/
+    const tsx = fs.readdirSync(path.join(process.cwd(), 'src'), { recursive: true }).filter((f) => String(f).endsWith('.tsx'))
+    const coupables = tsx.filter((f) => remplaces.test(lire('src/' + String(f))))
+    expect(coupables).toEqual([])
+    // Même style de trait que le bureau, et chaque icône d'onglet existe
+    const icone = lire('src/components/Icone.tsx')
+    expect(icone).toContain("strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round'")
+    const ids = [...lire('src/App.tsx').matchAll(/icone: '([a-z]+)'/g)].map((m) => m[1])
+    expect(ids.length).toBe(6)
+    for (const id of ids) expect(icone, id).toMatch(new RegExp('\\n  ' + id + ': '))
+    for (const id of ['search', 'refresh', 'discussion', 'lock', 'download']) expect(icone, id).toMatch(new RegExp('\\n  ' + id + ': '))
+  })
+  it('le plugin lit le MANIFESTE installé pour savoir si la mise à jour existe', () => {
+    // Vu sur émulateur Android 16 le 1/12/2026 : PackageManager.checkPermission
+    // répond « non accordé » pour REQUEST_INSTALL_PACKAGES → la mise à jour
+    // intégrée ne s'activait JAMAIS (invisible aux tests et à la CI).
+    const j = lire(NAWK + 'AppUpdatePlugin.java')
+    expect(j).not.toMatch(/\.checkPermission\(/)
+    expect(j).toMatch(/GET_PERMISSIONS[\s\S]*?requestedPermissions/)
+  })
+  it('les plugins et leurs méthodes survivent à la minification (R8)', () => {
+    // La minification doit être vérifiée sur l'appareil ; ici on garde la trace
+    // de ce que R8 doit préserver : annotations et méthodes des plugins.
+    const j = lire(NAWK + 'AppUpdatePlugin.java')
+    expect((j.match(/@PluginMethod/g) || []).length).toBeGreaterThanOrEqual(7)
+    expect(j).toContain('@CapacitorPlugin(name = "AppUpdate")')
+  })
+  it('les icônes Android sont en WebP SANS PERTE (aucun PNG dans res/)', () => {
+    const res = path.join(process.cwd(), 'android/app/src/main/res')
+    const parcourir = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? parcourir(path.join(d, e.name)) : [path.join(d, e.name)]))
+    const images = parcourir(res).filter((f) => /\.(png|webp)$/.test(f))
+    expect(images.length).toBeGreaterThanOrEqual(20)
+    expect(images.filter((f) => f.endsWith('.png'))).toEqual([])
+    for (const f of ['mipmap-xxxhdpi/ic_launcher.webp', 'mipmap-xxxhdpi/ic_launcher_foreground.webp', 'mipmap-xxxhdpi/ic_launcher_round.webp', 'drawable-xxxhdpi/splash_logo.webp', 'drawable/splash_logo.webp']) {
+      expect(fs.existsSync(path.join(res, f)), f).toBe(true)
+    }
+    expect(lire('tools/icones-android.cjs')).toContain('const WEBP = { lossless: true, effort: 6 }')
+    expect(lire('tools/icones-android.cjs')).not.toMatch(/toFile\([^\n]*\.png'\)/)
+  })
+  it('la CI refuse un APK qui redeviendrait lourd (plafond de taille dans le contrôle du fichier)', () => {
+    // v2.2.0 : 3 738 940 octets · v2.3.0 : ~1,1 Mo. Le plafond laisse 40 % de marge.
+    const v = lire('tools/apk-verifie.cjs')
+    expect(v).toContain('const PLAFOND_OCTETS = 1600000')
+    expect(v).toMatch(/note\(buf\.length <= PLAFOND_OCTETS/)
+  })
+  it('le logo de l application est le WebP léger (le PNG de 143 Ko est retiré)', () => {
+    const fichiers = fs.readdirSync(path.join(process.cwd(), 'src/assets'))
+    expect(fichiers).toContain('factspeed-logo.webp')
+    expect(fichiers).not.toContain('factspeed-logo.png')
+    expect(fs.statSync(path.join(process.cwd(), 'src/assets/factspeed-logo.webp')).size).toBeLessThan(16 * 1024)
+    for (const f of [...ecrans.map((x) => 'src/screens/' + x), 'src/App.tsx']) expect(lire(f), f).not.toMatch(/factspeed-logo\.png/)
+  })
+  it('le lien « Politique de confidentialité » est un LIEN lisible, jamais un bouton bleu', () => {
+    // Vu sur émulateur le 1/12/2026 : texte bleu sur bouton bleu = invisible.
+    for (const f of ['src/screens/Licence.tsx', 'src/screens/Profil.tsx']) {
+      const t = lire(f)
+      expect(t, f).toMatch(/className="lien"[\s\S]{0,200}?Politique de confidentialité/)
+      expect(t, f).not.toMatch(/className="btn[^"]*"[^\n]*\n?[^\n]*Politique de confidentialité/)
+    }
+    expect(lire('src/styles.css')).toMatch(/^\.lien \{[\s\S]*?background: none; border: 0;/m)
+  })
+  it('la touche Retour d Android revient au Tableau de bord au lieu de fermer l app', () => {
+    const a = lire('src/App.tsx')
+    expect(a).toContain("import { App as AppliNative } from '@capacitor/app'")
+    expect(a).toContain("addListener('backButton',")
+    expect(a).toMatch(/ongletCourant\.current !== 'dashboard'\) setOnglet\('dashboard'\)/)
+    expect(a).toContain('void AppliNative.exitApp()')
+    expect(String(JSON.parse(lire('package.json')).dependencies['@capacitor/app'])).toMatch(/^\^8\./)
+  })
+  it('le mode démonstration d un visiteur ne fait AUCUNE requête et n écrit RIEN', () => {
+    const h = lire('src/lib/useDashboard.tsx')
+    const entrer = h.slice(h.indexOf('export function entrerDemonstration'), h.indexOf('export function quitterDemonstration'))
+    expect(entrer).toContain("demo: 'visiteur'")
+    expect(entrer).not.toMatch(/chargerDashboard|cacheEcriture|fetch/)
+    expect(h).toMatch(/if \(etat\.demonstration\) return Promise\.resolve\(\)/)
+    // L'écran d'accueil propose la démonstration, clairement étiquetée
+    const l = lire('src/screens/Licence.tsx')
+    expect(l).toContain('Découvrir l\'application — démonstration')
+    expect(l).toContain('chiffres fictifs, clairement étiquetés')
+  })
+  it('un seul état de données pour toute l app : une requête à la fois, une par minute au plus', () => {
+    const h = lire('src/lib/useDashboard.tsx')
+    expect(h).toContain('useSyncExternalStore(souscrire, lire, lire)')
+    expect(h).toContain('if (requete) return requete')
+    expect(h).toContain('if (!doitCharger(etat.derniereTentative, Date.now(), force)) return Promise.resolve()')
+    expect(h).toContain('void charger(true)')
+  })
+  it('les cibles tactiles des boutons font au moins 40 px', () => {
+    const css = lire('src/styles.css')
+    for (const regle of [/^\.btn \{[\s\S]*?\}/m, /^\.btn\.sm \{[^\n]*\}/m]) {
+      const bloc = (css.match(regle) || [''])[0]
+      expect(Number((bloc.match(/min-height: (\d+)px/) || [])[1]), regle.toString().slice(0, 20)).toBeGreaterThanOrEqual(40)
+    }
+  })
+  it('l écran d accueil se rend avec ses deux entrées (clé, démonstration) et le lien lisible', () => {
+    const html = renderToStaticMarkup(createElement(LicenceScreen, { onActive: () => {}, onDemonstration: () => {} }))
+    expect(html).toContain('Activer mon suivi')
+    // (le rendu serveur écrit l'apostrophe sous la forme « &#x27; »)
+    expect(html).toContain('Découvrir l&#x27;application — démonstration')
+    expect(html).toContain('Politique de confidentialité')
+    expect(html).toMatch(/class="lien"/)
+    expect(html).not.toMatch(/\\u[0-9a-fA-F]{4}/)
+  })
+})
+
+describe('fraîcheur des données partagées', () => {
+  it('jamais interrogé → oui ; moins d une minute → non ; une minute pleine → oui ; forcé → toujours', () => {
+    expect(doitCharger(0, 1000, false)).toBe(true)
+    expect(doitCharger(1000, 1000 + FRAICHEUR_MS - 1, false)).toBe(false)
+    expect(doitCharger(1000, 1000 + FRAICHEUR_MS, false)).toBe(true)
+    expect(doitCharger(1000, 1000 + 500, true)).toBe(true)
+  })
+  it('un compteur à zéro (premier lancement) n empêche jamais la première demande', () => {
+    expect(doitCharger(0, 0, false)).toBe(true)
   })
 })

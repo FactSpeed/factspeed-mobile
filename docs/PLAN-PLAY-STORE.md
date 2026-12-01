@@ -38,41 +38,60 @@
   garde de test).
 - [x] **Fonctionnalité réelle** (pas une simple page web, pas de contenu répété).
 
-## 2) Ce qui N'A PAS ENCORE été testé — à faire sur un vrai téléphone
+## 2) Ce qui a été vérifié sur l'ÉMULATEUR (1/12/2026, Android 16, 1080×2400)
 
-L'APK est construit par GitHub Actions : aucune vérification sur appareil n'a
-été faite à ce jour. Avant toute soumission, installer l'APK et vérifier :
+Le PC de l'auteur a désormais le SDK et l'émulateur (jonction `C:\Android\Sdk`,
+appareil `medium_phone`, image Android 16 x86_64, accélération WHPX). Vérifié
+avec des captures inspectées, sur la **version minifiée** (v2.3.0) :
 
-- [ ] L'app s'ouvre, l'écran de démarrage affiche le logo FactSpeed.
-- [ ] L'icône sur l'écran d'accueil est correcte (forme adaptative, signe non rogné).
+- [x] L'app s'ouvre sur l'écran Licence ; logo, boutons et lien « Politique de
+      confidentialité » lisibles.
+- [x] Les 6 onglets s'affichent (icônes SVG identiques au bureau), rien sous la
+      barre de statut ni la barre de navigation.
+- [x] Touche Retour : depuis un onglet → tableau de bord ; depuis le tableau de
+      bord → l'app se ferme.
+- [x] Profil indique la version installée et propose « Rechercher une mise à
+      jour » (le plugin de mise à jour est ACTIF — c'est l'émulateur qui a
+      révélé qu'il ne l'était jamais avec la v2.2.0).
+- [x] Aucune erreur d'exécution dans le journal Android.
+- [ ] **Mise à jour intégrée de bout en bout** : voir § 2bis.
+
+⚠️ Un émulateur n'est pas un téléphone : tout ce qui suit reste à refaire sur un
+vrai appareil avant diffusion.
+
+## 2bis) Mise à jour intégrée — parcours complet (variante sideload)
+
+La v2.2.0 croyait ne pas pouvoir se mettre à jour (défaut de détection) : le
+parcours ne peut être prouvé qu'entre deux versions **à partir de la v2.3.0**.
+
+- [ ] Sur une installation v2.3.0 officielle, publier une version plus récente :
+      « Rechercher une mise à jour » fait apparaître le bandeau.
+- [ ] « Télécharger » : la progression avance, puis Android demande
+      « Installer » ; après installation l'app rouvre sur la nouvelle version
+      **avec la clé conservée** (données conservées = même clé de signature).
+- [ ] Android 8+ : le premier essai propose « Ouvrir le réglage », l'écran
+      « Installer des applications inconnues » s'ouvre sur FactSpeed ; après
+      autorisation et retour, l'installateur démarre tout seul.
+- [ ] « Annuler » pendant le téléchargement, « Plus tard », l'installateur
+      annulé : le bandeau redevient utilisable (aucun état sans bouton).
+- [ ] Hors connexion : « Vérification impossible » — jamais « à jour ».
+- [ ] Le paquet **play** construit par `./gradlew bundlePlayRelease` ne
+    porte pas `REQUEST_INSTALL_PACKAGES`, et Profil y indique que les mises
+    à jour viennent de la boutique.
+- [ ] Refaire ce parcours complet sur un vrai téléphone.
+
+## 2ter) À faire sur un VRAI téléphone
+
+- [ ] L'icône sur l'écran d'accueil est correcte (forme adaptative, signe non
+      rogné) — les icônes sont en WebP depuis la v2.3.0.
 - [ ] Saisie de la clé : les tirets s'ajoutent, la vérification aboutit
       (nécessite le côté site — § 5).
-- [ ] Android 15/16 : rien n'est caché sous la barre de statut, l'encoche ni la
-      barre de navigation (haut et bas de page).
-- [ ] Le bouton « 💬 » ouvre bien WhatsApp avec le bon numéro et le message.
 - [ ] Écran petit (360 dp de large) et grand (tablette) : les 6 onglets tiennent.
 - [ ] Hors ligne au premier lancement, puis retour du réseau : le bandeau
       « démonstration » puis les vraies données arrivent.
 - [ ] Rotation de l'écran, clavier qui s'ouvre sur l'écran Licence.
+- [ ] Le bouton de discussion ouvre WhatsApp avec le bon numéro et le message.
 - [ ] Comportement de la touche Retour (Android 13+ « retour prédictif »).
-- [ ] **Mise à jour intégrée** (variante sideload uniquement — jamais testée
-  sur un appareil, la CI ne fait que la compiler) :
-  - [ ] Version installée affichée dans Profil = celle de l'APK ;
-    « Rechercher une mise à jour » dit « Vous avez la dernière version ».
-  - [ ] Installer la version précédente, publier une version plus récente :
-    le bandeau apparaît au démarrage.
-  - [ ] « Télécharger » : la progression avance, puis Android demande
-    « Installer » ; après installation l'app rouvre sur la nouvelle version
-    **avec la clé conservée** (données conservées = même clé de signature).
-  - [ ] Android 8 à 16 : le premier essai propose « Ouvrir le réglage »,
-    l'écran « Installer des applications inconnues » s'ouvre sur FactSpeed ;
-    après autorisation et retour, l'installateur démarre tout seul.
-  - [ ] « Annuler » pendant le téléchargement, « Plus tard », l'installateur
-    annulé : le bandeau redevient utilisable (aucun état sans bouton).
-  - [ ] Hors connexion : « Vérification impossible » — jamais « à jour ».
-  - [ ] Le paquet **play** construit par `./gradlew bundlePlayRelease` ne
-    porte pas `REQUEST_INSTALL_PACKAGES`, et Profil y indique que les mises
-    à jour viennent de la boutique.
 
 ## 3) Compte développeur — DÉCISION À PRENDRE
 

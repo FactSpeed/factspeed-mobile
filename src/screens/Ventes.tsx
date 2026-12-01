@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BandeauSync, useDashboard } from '../lib/useDashboard'
+import { ChampRecherche } from '../components/Icone'
 import type { DocumentRecent } from '../lib/api'
 
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
@@ -26,7 +27,7 @@ export default function VentesScreen() {
       <BandeauSync demo={demo} horsLigne={horsLigne} majAt={data?.updated_at} />
       {err && <div className="err-box">{err}</div>}
       <div className="pad">
-        <input className="search" placeholder="🔍 Rechercher (n°, client, type)…" value={filtre} onChange={(e) => setFiltre(e.target.value)} />
+        <ChampRecherche valeur={filtre} onChange={setFiltre} indice="Rechercher un document (n°, client, type)…" />
         <div className="card">
           <h3>Documents validés — {data?.documents.length ?? 0} plus récents</h3>
           {docs.length === 0 && <div className="muted" style={{ fontSize: 13 }}>Aucun document ne correspond.</div>}

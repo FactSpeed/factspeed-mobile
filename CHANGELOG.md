@@ -6,6 +6,17 @@ installations lisent pour se proposer la nouvelle version. Les puces « - » de
 la section d'une version sont affichées dans l'application (« Voir les
 nouveautés »).
 
+## [2.3.0] — 2026-12-01
+
+- Application 3 fois plus légère : l'installation passe de 3,7 Mo à environ 1,2 Mo, à contenu identique.
+- La mise à jour intégrée fonctionne désormais : un défaut de détection la désactivait sur tous les téléphones.
+- Découvrez l'application sans clé : bouton « Découvrir l'application — démonstration » sur l'écran d'accueil (chiffres fictifs, clairement étiquetés).
+- La touche Retour d'Android revient au tableau de bord au lieu de fermer l'application.
+- Changement d'onglet plus rapide : les données ne sont plus redemandées au serveur à chaque onglet.
+- Icônes nettes et identiques sur tous les téléphones, dessinées comme celles du logiciel de bureau.
+- Le lien « Politique de confidentialité » est de nouveau lisible sur l'écran d'accueil et dans Profil.
+- Boutons plus faciles à toucher (discussion, filtres, actualiser).
+
 ## [2.2.0] — 2026-11-30
 
 - L'application se met à jour elle-même : une version plus récente est proposée au démarrage, téléchargée puis installée en un seul geste, réglages conservés.

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { BandeauSync, horaire, useDashboard } from '../lib/useDashboard'
 import { cleMemorisee, oublierLicence, type Entreprise } from '../lib/api'
 import { ouvrirLien } from '../lib/ouvrir'
+import { Icone } from '../components/Icone'
 import type { MessageVerification } from '../lib/useMiseAJour'
-import logo from '../assets/factspeed-logo.png'
+import logo from '../assets/factspeed-logo.webp'
 
 const MESSAGE_MAJ: Record<MessageVerification, string> = {
   '': '',
@@ -14,13 +15,14 @@ const MESSAGE_MAJ: Record<MessageVerification, string> = {
   inactive: 'Cette installation reçoit ses mises à jour par sa boutique d\u2019application.',
 }
 
-export default function ProfilScreen({ onDeconnexion, version, miseAJour, verifierMaj }: {
+export default function ProfilScreen({ onDeconnexion, demonstration, version, miseAJour, verifierMaj }: {
   onDeconnexion: () => void
+  demonstration: boolean
   version: string
   miseAJour: MessageVerification
   verifierMaj: () => void
 }) {
-  const { data, demo, horsLigne, err, rafraichir } = useDashboard()
+  const { data, demo, horsLigne, err, enCours, rafraichir } = useDashboard()
   const [confirm, setConfirm] = useState(false)
 
   const e: Partial<Entreprise> = data?.entreprise || {}
@@ -44,9 +46,16 @@ export default function ProfilScreen({ onDeconnexion, version, miseAJour, verifi
           <img src={logo} alt="" style={{ width: 56, height: 56, borderRadius: 14, margin: '0 auto 8px', display: 'block' }} />
           <div style={{ fontWeight: 800, fontSize: 16 }}>{e.name || 'Votre entreprise'}</div>
           <div className="muted" style={{ fontSize: 12 }}>
-            {data?.updated_at ? `Dernière synchronisation : ${horaire(data.updated_at)}` : 'Pas encore synchronisé'}
+            {demo
+              ? 'Profil de démonstration — coordonnées fictives'
+              : data?.updated_at ? `Dernière synchronisation : ${horaire(data.updated_at)}` : 'Pas encore synchronisé'}
           </div>
-          <button className="btn sm" style={{ marginTop: 8, color: 'var(--primary)', fontWeight: 600 }} onClick={rafraichir}>↻ Actualiser</button>
+          {!demonstration && (
+            <button className="btn sm" style={{ marginTop: 8, color: 'var(--primary)', fontWeight: 600 }} onClick={rafraichir} disabled={enCours}>
+              <Icone id="refresh" size={16} />
+              {enCours ? 'Actualisation…' : 'Actualiser'}
+            </button>
+          )}
         </div>
 
         <div className="card">
@@ -80,31 +89,44 @@ export default function ProfilScreen({ onDeconnexion, version, miseAJour, verifi
           </p>
         </div>
 
-        <div className="card">
-          <h3>Cet appareil</h3>
-          <div className="row">
-            <span className="muted" style={{ fontSize: 12.5 }}>Clé de licence</span>
-            <span className="v-droite mono">{cleMemorisee() || '—'}</span>
-          </div>
-          {!confirm && (
-            <button className="btn" style={{ width: '100%', color: 'var(--danger)', fontWeight: 700, marginTop: 6 }} onClick={() => setConfirm(true)}>
-              Changer de clé / déconnecter cet appareil
+        {demonstration ? (
+          <div className="card">
+            <h3>Cet appareil</h3>
+            <p className="muted" style={{ fontSize: 12.5, margin: '0 0 10px' }}>
+              Vous parcourez la démonstration : les chiffres et les noms affichés sont fictifs.
+            </p>
+            <button className="btn primary" style={{ width: '100%' }} onClick={onDeconnexion}>
+              Saisir ma clé de licence
             </button>
-          )}
-          {confirm && (
-            <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-              <button className="btn" style={{ flex: 1 }} onClick={() => setConfirm(false)}>Annuler</button>
-              <button className="btn" style={{ flex: 1, color: 'var(--danger)', fontWeight: 700 }} onClick={() => {
-                oublierLicence()
-                onDeconnexion()
-              }}>Confirmer</button>
+          </div>
+        ) : (
+          <div className="card">
+            <h3>Cet appareil</h3>
+            <div className="row">
+              <span className="muted" style={{ fontSize: 12.5 }}>Clé de licence</span>
+              <span className="v-droite mono">{cleMemorisee() || '—'}</span>
             </div>
-          )}
-          <button className="btn sm" style={{ marginTop: 10, color: 'var(--primary)', fontWeight: 600 }} onClick={() => { void ouvrirLien('https://factspeed.com/confidentialite') }}>
-            🔒 Politique de confidentialité
-          </button>
-        </div>
+            {!confirm && (
+              <button className="btn" style={{ width: '100%', color: 'var(--danger)', fontWeight: 700, marginTop: 6 }} onClick={() => setConfirm(true)}>
+                Changer de clé / déconnecter cet appareil
+              </button>
+            )}
+            {confirm && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                <button className="btn" style={{ flex: 1 }} onClick={() => setConfirm(false)}>Annuler</button>
+                <button className="btn" style={{ flex: 1, color: 'var(--danger)', fontWeight: 700 }} onClick={() => {
+                  oublierLicence()
+                  onDeconnexion()
+                }}>Confirmer</button>
+              </div>
+            )}
+          </div>
+        )}
 
+        <button className="lien" onClick={() => { void ouvrirLien('https://factspeed.com/confidentialite') }}>
+          <Icone id="lock" size={18} />
+          Politique de confidentialité
+        </button>
         <p className="pied">© 2026 FactSpeed — By Infinity Pubkom · Support : WhatsApp +213 770 60 09 57</p>
       </div>
     </div>

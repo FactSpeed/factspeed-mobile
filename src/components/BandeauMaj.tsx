@@ -9,6 +9,7 @@ import {
   telechargerMiseAJour,
 } from '../lib/maj'
 import { texteProgression, type ManifestMaj } from '../lib/maj-logique'
+import { Icone } from './Icone'
 
 type Etat = 'proposition' | 'telechargement' | 'pret' | 'erreur'
 
@@ -92,7 +93,7 @@ export default function BandeauMaj({ manifest, onPlusTard }: { manifest: Manifes
       <div className="maj-texte">
         {etat === 'proposition' && (
           <>
-            <b>⬇️ Version {manifest.version} disponible</b>
+            <b><Icone id="download" size={16} inline /> Version {manifest.version} disponible</b>
             <span className="muted"> — mise à jour de l'application{taille}.</span>
             {manifest.notes.length > 0 && (
               <>
@@ -103,7 +104,7 @@ export default function BandeauMaj({ manifest, onPlusTard }: { manifest: Manifes
           </>
         )}
         {etat === 'telechargement' && (
-          <><b>⬇️ Téléchargement de la version {manifest.version}…</b> <span className="muted">{progression.texte}</span></>
+          <><b><Icone id="download" size={16} inline /> Téléchargement de la version {manifest.version}…</b> <span className="muted">{progression.texte}</span></>
         )}
         {etat === 'pret' && (
           <>
