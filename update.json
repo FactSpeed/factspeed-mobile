@@ -1,12 +1,9 @@
 {
-  "version": "2.3.2",
-  "versionCode": 20302,
-  "apkUrl": "https://github.com/FactSpeed/factspeed-mobile/releases/download/v2.3.2/FactSpeed-Mobile-2.3.2.apk",
-  "sha256": "56774efaf65e4aa5b0130e2385a2458f8d967f43c5589f54c287a5575cc96802",
-  "size": 1239629,
-  "publishedAt": "2026-12-01T00:39:17.174Z",
-  "notes": [
-    "Pendant la connexion au serveur de mise à jour, le bandeau indique « Connexion au serveur de mise à jour… » au lieu de rester sur « 0 % » (la liaison peut prendre une trentaine de secondes sur certaines connexions).",
-    "La mise à jour intégrée a été vérifiée de bout en bout sur un émulateur Android 16 (2.3.0 → 2.3.1)."
-  ]
+  "version": "2.4.0",
+  "versionCode": 20400,
+  "apkUrl": "https://github.com/FactSpeed/factspeed-mobile/releases/download/v2.4.0/FactSpeed-Mobile-2.4.0.apk",
+  "sha256": "2f9260efd4ff5545755ae8f2707e50503318e6d676ec539ca8d7a93de306f555",
+  "size": 1246021,
+  "publishedAt": "2026-12-04T05:12:28.851Z",
+  "notes": []
 }
