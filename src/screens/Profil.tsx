@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BandeauSync, horaire, useDashboard } from '../lib/useDashboard'
-import { cleMemorisee, oublierLicence, type Entreprise } from '../lib/api'
+import { chargerDashboardEtendu, cleMemorisee, deposerCommande, oublierLicence, type Entreprise } from '../lib/api'
 import { ouvrirLien } from '../lib/ouvrir'
 import { Icone } from '../components/Icone'
+import { empiler, identiteAppareil, lireBoite, marquer, validerPayload } from '../lib/commandes'
 import type { MessageVerification } from '../lib/useMiseAJour'
 import logo from '../assets/factspeed-logo.webp'
 
@@ -24,6 +25,43 @@ export default function ProfilScreen({ onDeconnexion, demonstration, version, mi
 }) {
   const { data, demo, horsLigne, err, enCours, rafraichir } = useDashboard()
   const [confirm, setConfirm] = useState(false)
+
+  // Appairage (MOBILE-004) : le code à 6 chiffres est généré sur le LOGICIEL
+  // (Paramètres → Entreprise → Téléphone — gestion à distance). Saisi ici,
+  // il appaire CET appareil : ensuite seules les actions cochées par l'admin
+  // sont acceptées, et chaque action reste visible/révocable sur le logiciel.
+  const [appCode, setAppCode] = useState('')
+  const [appMsg, setAppMsg] = useState<{ ok: boolean; texte: string } | null>(null)
+  const [appOccupe, setAppOccupe] = useState(false)
+  const appairer = async () => {
+    setAppMsg(null)
+    const code = appCode.replace(/\D/g, '').slice(0, 6)
+    if (code.length !== 6) { setAppMsg({ ok: false, texte: 'Saisissez les 6 chiffres affichés sur le logiciel.' }); return }
+    setAppOccupe(true)
+    try {
+      const ident = await identiteAppareil()
+      const v = validerPayload('pair', { code, deviceName: ident.nom, deviceId: ident.deviceId, secretHash: ident.secretHash })
+      if (!v.ok) { setAppMsg({ ok: false, texte: v.erreur || 'Demande invalide' }); return }
+      const ordre = empiler('pair', v.payload || {}, 'Appairage de ce téléphone')
+      await deposerCommande(ident, { id: ordre.id, type: 'pair', payload: ordre.payload, created_at: ordre.creeLe })
+      marquer(ordre.id, 'en_attente')
+      setAppMsg({ ok: true, texte: 'Demande envoyée ✓ — laissez le logiciel ouvert : l’appairage se confirme en moins de 2 minutes (l’écran Contrôle affiche alors vos actions).' })
+      setAppCode('')
+    } catch (e) {
+      setAppMsg({ ok: false, texte: (e instanceof Error ? e.message : String(e)) })
+    } finally {
+      setAppOccupe(false)
+    }
+  }
+  const etatAppairage = async (): Promise<string> => {
+    try {
+      const ident = await identiteAppareil()
+      const d = await chargerDashboardEtendu(ident.deviceId)
+      return d.device?.status || ''
+    } catch { return '' }
+  }
+  const [statutAppareil, setStatutAppareil] = useState('')
+  useEffect(() => { void etatAppairage().then(setStatutAppareil) }, [])
 
   const e: Partial<Entreprise> = data?.entreprise || {}
   const lignes: Array<[string, string]> = [
@@ -72,6 +110,43 @@ export default function ProfilScreen({ onDeconnexion, demonstration, version, mi
             <button className="btn sm" style={{ marginTop: 8, color: 'var(--primary)', fontWeight: 600 }} onClick={verifierMaj}>
               Rechercher une mise à jour
             </button>
+          )}
+        </div>
+
+        <div className="card">
+          <h3>Gérer depuis ce téléphone</h3>
+          {statutAppareil === 'actif' ? (
+            <p style={{ fontSize: 13, margin: '0 0 6px' }}>
+              <span className="badge green">Appairé ✓</span>
+              <span className="muted" style={{ display: 'block', marginTop: 6, fontSize: 12 }}>
+                Ce téléphone peut faire les actions autorisées par votre administrateur (écran Contrôle, bouton « + »).
+                Il peut être révoqué à tout moment sur le logiciel.
+              </span>
+            </p>
+          ) : statutAppareil === 'révoqué' ? (
+            <p className="muted" style={{ fontSize: 13, margin: 0 }}>
+              Cet appareil a été révoqué sur le logiciel — générez un nouveau code d'appairage pour l'autoriser à nouveau.
+            </p>
+          ) : (
+            <>
+              <p className="muted" style={{ fontSize: 12.5, margin: '0 0 10px' }}>
+                Sur le logiciel : Paramètres → Entreprise → « Téléphone — gestion à distance » →
+                activez et générez un code à 6 chiffres, puis saisissez-le ici.
+              </p>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input className="in mono" style={{ flex: 1, letterSpacing: '0.3em', textAlign: 'center', fontSize: 18, fontWeight: 700 }}
+                  inputMode="numeric" maxLength={6} placeholder="••••••" value={appCode}
+                  onChange={(e) => setAppCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+                <button className="btn" style={{ color: 'var(--primary)', fontWeight: 700 }} disabled={appOccupe || appCode.length !== 6} onClick={() => { void appairer() }}>
+                  {appOccupe ? '…' : 'Appairer'}
+                </button>
+              </div>
+            </>
+          )}
+          {appMsg && (
+            <div className={appMsg.ok ? 'err-box' : 'err-box'} style={appMsg.ok ? { background: '#ecfdf3', borderColor: '#a6f4c5', color: 'var(--success)' } : undefined}>
+              {appMsg.texte}
+            </div>
           )}
         </div>
 

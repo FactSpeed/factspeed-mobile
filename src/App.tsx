@@ -10,17 +10,17 @@ import DashboardScreen from './screens/Dashboard'
 import VentesScreen from './screens/Ventes'
 import ClientsScreen from './screens/Clients'
 import StockScreen from './screens/Stock'
-import AlertesScreen from './screens/Alertes'
+import ControleScreen from './screens/Controle'
 import ProfilScreen from './screens/Profil'
 import LicenceScreen from './screens/Licence'
 
 // Icônes SVG (comme le logiciel de bureau) : même dessin sur tous les téléphones.
 const ONGLETS = [
   { id: 'dashboard', icone: 'dashboard', label: 'Tableau' },
+  { id: 'controle', icone: 'relances', label: 'Contrôle' },
   { id: 'ventes', icone: 'factures', label: 'Ventes' },
   { id: 'clients', icone: 'clients', label: 'Clients' },
   { id: 'stock', icone: 'products', label: 'Stock' },
-  { id: 'alertes', icone: 'relances', label: 'Alertes' },
   { id: 'profil', icone: 'settings', label: 'Profil' },
 ] as const
 type Onglet = typeof ONGLETS[number]['id']
@@ -114,10 +114,10 @@ export default function App() {
       </div>
       {maj.maj && <BandeauMaj manifest={maj.maj} onPlusTard={maj.plusTard} />}
       {onglet === 'dashboard' && <DashboardScreen />}
+      {onglet === 'controle' && <ControleScreen />}
       {onglet === 'ventes' && <VentesScreen />}
       {onglet === 'clients' && <ClientsScreen />}
       {onglet === 'stock' && <StockScreen />}
-      {onglet === 'alertes' && <AlertesScreen />}
       {onglet === 'profil' && (
         <ProfilScreen onDeconnexion={fermer} demonstration={demonstration}
           version={maj.etat.active ? maj.etat.version : ''}

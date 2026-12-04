@@ -168,7 +168,9 @@ describe('mise à jour intégrée de l application (v2.2.0)', () => {
     const b = lire('src/components/BandeauMaj.tsx')
     const etats = [...(b.match(/type Etat = ([^\n]+)/) || [])[1].matchAll(/'([a-z]+)'/g)].map((m) => m[1])
     expect(etats.length).toBeGreaterThanOrEqual(4)
-    for (const e of etats) expect(b, e).toMatch(new RegExp(`\\{etat === '${e}' && \\(\\n\\s*<div className="maj-actions">`))
+    // \r?\n : le fichier peut être CRLF sur disque (core.autocrlf) — la garde
+    // protège le CONTENU (un bouton par état), pas les fins de ligne.
+    for (const e of etats) expect(b, e).toMatch(new RegExp(`\\{etat === '${e}' && \\(\\r?\\n\\s*<div className="maj-actions">`))
     // Les états « prêt » (fichier téléchargé) proposent tous les deux « Plus tard »
     expect(b).not.toMatch(/L'installateur s'est ouvert/)
   })

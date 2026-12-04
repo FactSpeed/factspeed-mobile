@@ -237,6 +237,74 @@ export function motifRefus(j: any): string {
 /** Dashboard du jour (données poussées par le logiciel de bureau). */
 export async function chargerDashboard(): Promise<Dashboard> {
   const j = await appel('/api/public/mobile/dashboard')
+  return normaliserDashboard(j)
+}
+
+export async function chargerRelances(): Promise<Relance[]> {
+  const j = await appel('/api/public/mobile/relances')
+  return Array.isArray(j.relances) ? j.relances : []
+}
+
+// ── MOBILE-004 (v2.4.0) : gestion à distance — dashboard étendu + ordres ──
+
+/** Volet « contrôle » calculé par le logiciel de bureau à chaque relève. */
+export interface Controle {
+  caisse: null | {
+    ouverte: boolean; ouvertePar: string; ouverteAt: string
+    fond: number; tickets: number; totalTtc: number
+    parMode: Record<string, number>; entrees: number; sorties: number; ecart: number | null
+  }
+  impayes: {
+    total: number
+    aging: { j0_30: number; j31_60: number; j61_90: number; j90p: number }
+    top: { client: string; phone: string; reste: number; jours: number }[]
+    promesses: { client: string; montant: number; date: string }[]
+    echeances: { client: string; montant: number; date: string }[]
+  }
+  performance: {
+    ca30j: number; nbFactures30j: number; panierMoyen: number
+    topClients: { client: string; ca: number }[]
+    topProduits: { designation: string; qte: number }[]
+  }
+  tresorerie: {
+    semaines: { semaine: string; encaisse: number; attendu: number }[]
+    depenses30j: number
+  }
+  activite: {
+    journal: { at: string; user: string; action: string; entity: string; details: string }[]
+    ordres: { type: string; device: string; status: string; at: string }[]
+  }
+  generated_at: string
+}
+
+/** Résultat d'un ordre, renvoyé par le logiciel via le site. */
+export interface ResultatOrdre { id: string; status: string; result?: unknown; error?: string; at?: string }
+
+/** État de CET appareil auprès du logiciel (via le site). */
+export interface EtatAppareilServeur { id: string; name: string; status: string }
+
+export interface DashboardEtendu extends Dashboard {
+  results?: ResultatOrdre[]
+  device?: EtatAppareilServeur | null
+  controle?: Controle | null
+}
+
+/** Dashboard étendu (contrôle + résultats d'ordres + état de l'appareil).
+ *  Tant que le site ne sert pas ces champs, ils sont absents — l'écran
+ *  « Contrôle » reste honnête au lieu d'inventer. */
+export async function chargerDashboardEtendu(deviceId?: string): Promise<DashboardEtendu> {
+  const qs = deviceId ? '?device_id=' + encodeURIComponent(deviceId) : ''
+  const j = await appel('/api/public/mobile/dashboard' + qs)
+  const base = await normaliserDashboard(j)
+  return {
+    ...base,
+    results: Array.isArray(j.results) ? j.results : [],
+    device: j.device && typeof j.device === 'object' ? j.device : null,
+    controle: j.controle && typeof j.controle === 'object' ? j.controle as Controle : null,
+  }
+}
+
+async function normaliserDashboard(j: any): Promise<Dashboard> {
   return {
     ca_jour: Number(j.ca_jour) || 0,
     ca_mois: Number(j.ca_mois) || 0,
@@ -254,7 +322,26 @@ export async function chargerDashboard(): Promise<Dashboard> {
   }
 }
 
-export async function chargerRelances(): Promise<Relance[]> {
-  const j = await appel('/api/public/mobile/relances')
-  return Array.isArray(j.relances) ? j.relances : []
+/** Dépose UN ordre dans la file du site (authentifié par clé de licence +
+ *  secret d'appareil). Le logiciel de bureau le relève dans les 2 minutes. */
+export async function deposerCommande(identite: { deviceId: string; secret: string }, commande: { id: string; type: string; payload: Record<string, unknown>; created_at: string }): Promise<{ ok: boolean; seq?: number }> {
+  const cle = cleMemorisee()
+  let res: Response
+  try {
+    res = await fetch(BASE + '/api/public/mobile/commands', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-license-key': cle },
+      body: JSON.stringify({ license_key: cle, device_id: identite.deviceId, device_secret: identite.secret, command: commande }),
+      signal: AbortSignal.timeout(15000),
+    })
+  } catch {
+    throw new Error('Connexion impossible — l’ordre reste dans la boîte d’envoi et repartira dès le retour du réseau.')
+  }
+  if (res.status === 404) throw new Error('Le serveur n’accepte pas encore les commandes depuis le téléphone (mise à jour de factspeed.com en attente).')
+  if (res.status === 403 || res.status === 401) throw new Error('Ordre refusé — réappairez ce téléphone (Profil → Gérer depuis ce téléphone).')
+  if (res.status === 429) throw new Error('Trop de commandes — réessayez dans quelques minutes.')
+  const j = await res.json().catch(() => null)
+  if (!res.ok || !j || typeof j !== 'object') throw new Error('Serveur indisponible (' + res.status + ')')
+  if (j.ok === false) throw new Error(String(j.message || j.reason || 'Ordre refusé par le serveur'))
+  return { ok: true, seq: Number(j.seq) || undefined }
 }

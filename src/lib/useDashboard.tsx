@@ -13,7 +13,8 @@
 // elles réapparaissaient au lancement suivant SANS le bandeau 🧪 — on aurait
 // présenté des chiffres fictifs comme les vrais.
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
-import { cacheEcriture, cacheLecture, chargerDashboard, type Dashboard } from './api'
+import { cacheEcriture, cacheLecture, chargerDashboardEtendu, type Dashboard } from './api'
+import { identiteAppareil } from './commandes'
 import { demoDashboard } from './demo'
 
 export type DemoRaison = 'serveur' | 'hors-ligne' | 'visiteur'
@@ -55,7 +56,10 @@ export function charger(force = false): Promise<void> {
   requete = (async () => {
     emettre({ enCours: true })
     try {
-      const d = await chargerDashboard()
+      // Dashboard étendu (v2.4.0) : contrôle + résultats d'ordres + état de
+      // CET appareil — champs absents tant que le site ne les sert pas.
+      const ident = await identiteAppareil()
+      const d = await chargerDashboardEtendu(ident.deviceId)
       cacheEcriture(d)
       emettre({ data: d, demo: null, horsLigne: false, err: '' })
     } catch (e: unknown) {

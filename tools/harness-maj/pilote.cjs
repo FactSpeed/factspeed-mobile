@@ -197,6 +197,29 @@ delete env.ELECTRON_RUN_AS_NODE
     await onglet('Profil').click()
     verifier(/reçoit ses mises à jour par sa boutique/.test(await texte('.pad')) && await boutonProfil('Rechercher une mise à jour').count() === 0, '8b  variante play : Profil l explique et ne propose pas de recherche', await texte('.pad'))
 
+    // ── 8bis. Onglet Contrôle (v2.4.0) : segments + boîte d'envoi honnête ──
+    // Le site ne sert pas encore le volet contrôle : l'écran doit le DIRE au
+    // lieu d'inventer des chiffres, et la boîte d'envoi locale doit vivre.
+    await ouvrir('cas=controle')
+    await page.waitForTimeout(900)
+    verifier(await onglet('Contrôle').count() === 1, '8c  l onglet Contrôle remplace Alertes')
+    await onglet('Contrôle').click()
+    await page.waitForTimeout(600)
+    verifier(/contrôle — en attente du serveur/i.test(await texte('.pad')), '8d  sans contrôle servi par le site : message honnête, aucun chiffre inventé', await texte('.pad'))
+    verifier(/mes actions/i.test(await texte('.pad')), '8e  la boîte d envoi « Mes actions » est visible')
+    verifier(/Aucune action envoyée/.test(await texte('.pad')), '8f  boîte d envoi vide au départ')
+    for (const s of ['Impayés', 'Performance', 'Trésorerie', 'Activité', 'Caisse']) {
+      await page.locator('.chip', { hasText: s }).first().click()
+      await page.waitForTimeout(150)
+    }
+    verifier(/recalculés par votre logiciel/.test(await texte('.pied')), '8g  les 5 segments du contrôle se naviguent sans erreur')
+    await capture('14-controle-attente-serveur')
+    // Appairage visible dans Profil (saisie du code du logiciel)
+    await onglet('Profil').click()
+    await page.waitForTimeout(400)
+    verifier(/gérer depuis ce téléphone/i.test(await texte('.pad')), '8h  Profil propose l appairage (code du logiciel)')
+    await capture('15-profil-appairage')
+
     verifier(erreurs.length === 0, '9   aucune erreur de console sur tout le parcours', erreurs.join(' | '))
     console.log('\n' + (echecs ? `✘ ${echecs} vérification(s) en échec` : `✔ toutes les vérifications passent — INSPECTER les captures : ${SORTIE}`))
     process.exitCode = echecs ? 1 : 0
