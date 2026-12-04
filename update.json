@@ -5,5 +5,10 @@
   "sha256": "2f9260efd4ff5545755ae8f2707e50503318e6d676ec539ca8d7a93de306f555",
   "size": 1246021,
   "publishedAt": "2026-12-04T05:12:28.851Z",
-  "notes": []
+  "notes": [
+    "Nouvel onglet « Contrôle » : caisse du jour, impayés (avec relance WhatsApp), performance 30 jours, trésorerie 8 semaines et journal d'activité — recalculés par votre logiciel à chaque relève.",
+    "Gérez depuis ce téléphone : appairez l'appareil avec le code à 6 chiffres généré sur le logiciel (Paramètres → Entreprise → Téléphone — gestion à distance), puis créez un client, encaissez un règlement, préparez un devis en brouillon… Le logiciel applique chaque action en moins de 2 minutes (logiciel ouvert).",
+    "Boîte d'envoi : vos actions partent même hors ligne et retentent seules ; leur statut (appliquée, refusée avec motif) s'affiche dès que le logiciel répond.",
+    "Les actions ne remplacent jamais le logiciel : aucun document n'est validé à distance et rien ne peut être supprimé depuis le téléphone."
+  ]
 }

@@ -6,6 +6,13 @@ installations lisent pour se proposer la nouvelle version. Les puces « - » de
 la section d'une version sont affichées dans l'application (« Voir les
 nouveautés »).
 
+## [2.4.0] — 2026-12-04
+
+- Nouvel onglet « Contrôle » : caisse du jour, impayés (avec relance WhatsApp), performance 30 jours, trésorerie 8 semaines et journal d'activité — recalculés par votre logiciel à chaque relève.
+- Gérez depuis ce téléphone : appairez l'appareil avec le code à 6 chiffres généré sur le logiciel (Paramètres → Entreprise → Téléphone — gestion à distance), puis créez un client, encaissez un règlement, préparez un devis en brouillon… Le logiciel applique chaque action en moins de 2 minutes (logiciel ouvert).
+- Boîte d'envoi : vos actions partent même hors ligne et retentent seules ; leur statut (appliquée, refusée avec motif) s'affiche dès que le logiciel répond.
+- Les actions ne remplacent jamais le logiciel : aucun document n'est validé à distance et rien ne peut être supprimé depuis le téléphone.
+
 ## [2.3.2] — 2026-12-01
 
 - Pendant la connexion au serveur de mise à jour, le bandeau indique « Connexion au serveur de mise à jour… » au lieu de rester sur « 0 % » (la liaison peut prendre une trentaine de secondes sur certaines connexions).
