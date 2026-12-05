@@ -1,14 +1,12 @@
 {
-  "version": "2.4.0",
-  "versionCode": 20400,
-  "apkUrl": "https://github.com/FactSpeed/factspeed-mobile/releases/download/v2.4.0/FactSpeed-Mobile-2.4.0.apk",
-  "sha256": "2f9260efd4ff5545755ae8f2707e50503318e6d676ec539ca8d7a93de306f555",
-  "size": 1246021,
-  "publishedAt": "2026-12-04T05:12:28.851Z",
+  "version": "2.4.1",
+  "versionCode": 20401,
+  "apkUrl": "https://github.com/FactSpeed/factspeed-mobile/releases/download/v2.4.1/FactSpeed-Mobile-2.4.1.apk",
+  "sha256": "09c68300e19e3588a36f2a699f7763e750f6e299835e82ada6cfbbfa80e6d258",
+  "size": 1246129,
+  "publishedAt": "2026-12-05T02:47:07.775Z",
   "notes": [
-    "Nouvel onglet « Contrôle » : caisse du jour, impayés (avec relance WhatsApp), performance 30 jours, trésorerie 8 semaines et journal d'activité — recalculés par votre logiciel à chaque relève.",
-    "Gérez depuis ce téléphone : appairez l'appareil avec le code à 6 chiffres généré sur le logiciel (Paramètres → Entreprise → Téléphone — gestion à distance), puis créez un client, encaissez un règlement, préparez un devis en brouillon… Le logiciel applique chaque action en moins de 2 minutes (logiciel ouvert).",
-    "Boîte d'envoi : vos actions partent même hors ligne et retentent seules ; leur statut (appliquée, refusée avec motif) s'affiche dès que le logiciel répond.",
-    "Les actions ne remplacent jamais le logiciel : aucun document n'est validé à distance et rien ne peut être supprimé depuis le téléphone."
+    "Badge de licence : la formule s'affiche désormais avec son nom complet — un client Auto-Entrepreneur voyait « ae » (le serveur renvoie l'identifiant brut) ; Pro, Duo et Business sont inchangés.",
+    "Le pied de la page Licence mentionne la nouvelle formule Auto-Entrepreneur disponible sur factspeed.com."
   ]
 }
