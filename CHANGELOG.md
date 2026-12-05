@@ -6,6 +6,11 @@ installations lisent pour se proposer la nouvelle version. Les puces « - » de
 la section d'une version sont affichées dans l'application (« Voir les
 nouveautés »).
 
+## [2.4.1] — 2026-12-05
+
+- Badge de licence : la formule s'affiche désormais avec son nom complet — un client Auto-Entrepreneur voyait « ae » (le serveur renvoie l'identifiant brut) ; Pro, Duo et Business sont inchangés.
+- Le pied de la page Licence mentionne la nouvelle formule Auto-Entrepreneur disponible sur factspeed.com.
+
 ## [2.4.0] — 2026-12-04
 
 - Nouvel onglet « Contrôle » : caisse du jour, impayés (avec relance WhatsApp), performance 30 jours, trésorerie 8 semaines et journal d'activité — recalculés par votre logiciel à chaque relève.

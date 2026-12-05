@@ -91,6 +91,17 @@ export interface LicenceInfo {
   perpetual: boolean
 }
 
+/** Libellé de formule lisible (le serveur renvoie l'identifiant brut : ae,
+ *  pro, duo, business). Miroir minimal du planLabel du bureau (src/lib/plan.ts) —
+ *  v2.4.1 : sans lui, un client Auto-Entrepreneur voyait « ae » sur son badge. */
+const PLANS: Record<string, string> = { ae: 'Auto-Entrepreneur', pro: 'Pro', duo: 'Duo', business: 'Business' }
+export function libellePlan(p: string): string {
+  const s = String(p || '').trim().toLowerCase()
+  if (PLANS[s]) return PLANS[s]
+  if (s.includes('essai') || s.includes('trial')) return 'Essai'
+  return String(p || '').trim()
+}
+
 /** Clé de licence mémorisée sur l'appareil. */
 export function cleMemorisee(): string {
   try { return localStorage.getItem('fs-cle') || '' } catch { return '' }

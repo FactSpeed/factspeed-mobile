@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { verifierCle, formatterCle, cleMemorisee, type LicenceInfo } from '../lib/api'
+import { verifierCle, formatterCle, cleMemorisee, libellePlan, type LicenceInfo } from '../lib/api'
 import { ouvrirLien } from '../lib/ouvrir'
 import { Icone } from '../components/Icone'
 import logo from '../assets/factspeed-logo.webp'
@@ -65,7 +65,7 @@ export default function LicenceScreen({ onActive, onDemonstration, messageInitia
       {err && <div className="err" role="alert">{err}</div>}
       {info && (
         <div className="card" style={{ marginTop: 14 }}>
-          <div className="badge green">✓ Licence active — {info.plan || 'FactSpeed'}{info.perpetual ? ' · à vie' : info.expires_at ? ` · jusqu'au ${String(info.expires_at).slice(0, 10)}` : ''}</div>
+          <div className="badge green">✓ Licence active — {libellePlan(info.plan) || 'FactSpeed'}{info.perpetual ? ' · à vie' : info.expires_at ? ` · jusqu'au ${String(info.expires_at).slice(0, 10)}` : ''}</div>
           <div className="row" style={{ marginTop: 8 }}><span>Titulaire</span><span className="r">{info.licensee || '—'}</span></div>
         </div>
       )}
@@ -87,7 +87,7 @@ export default function LicenceScreen({ onActive, onDemonstration, messageInitia
       </button>
       <p style={{ fontSize: 11, color: 'var(--muted)' }}>
         Pas encore de licence ? <b>Essai gratuit 10 jours</b> dans le logiciel de bureau, puis
-        les formules Pro, Duo et Business sur <b>factspeed.com</b> (tarifs officiels sur le site) ·
+        les formules Auto-Entrepreneur, Pro, Duo et Business sur <b>factspeed.com</b> (tarifs officiels sur le site) ·
         WhatsApp +213 770 60 09 57
       </p>
     </div>
